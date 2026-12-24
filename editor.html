@@ -1,0 +1,197 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<!-- Template for building web pages with Jmol
+	by Angel Herráez; version 1.3, 2018.09.01
+	Use according to Creative Commons "Attribution-ShareAlike" License,
+	http://creativecommons.org/licenses/by-sa/4.0/
+-->
+<title>Dynamically resized Jmol</title>
+<style type="text/css">
+/* These are important, don't change: */
+html, body { height:100%; overflow:hidden; margin:0; padding:0; }
+.JmolPanels { position:absolute; overflow:hidden; }
+.textPanels { position:absolute; overflow:auto; }
+.ConsolePanels { position:absolute; overflow:auto; }
+.EditorPanels { position:absolute; overflow:auto; }
+/* Don't add margin nor padding to textPane; if needed, use an inner div with desired style (like 'contents' below) */
+
+/* These are aesthetic, can be customized: */
+.content { padding:0.5em 10ex; }
+/*.textPanels { background-color:#DF1938; } */
+.textPanels { background-color:#F2F2F2; }
+.EditorPanels { background-color:#F2F2F2; }
+.ConsolePanels { background-color:#F2F2F2; }
+.JmolPanels { background-color:#F2F2F2; text-align: center;}  /* later, same applied to Jmol object */
+#headerPane { text-align:center; }
+</style>
+
+
+<!--
+		<script type="text/javascript" src="jmoljsmol/JSmol.min.js"></script>
+	-->
+		<script type="text/javascript" src="jmoljsmol/JSmol.min.js"></script>
+		<script type="text/javascript" src="jmoljsmol/js/Jmol2.js"></script>
+		<script type="text/javascript" src="jmoljsmol/flot/jquery.flot2.js"></script>
+		<script type="text/javascript" src="jmoljsmol/js/JSmolJME.js"></script>
+		<script type="text/javascript" language="javascript" src="jmoljsmol/jsme/jsme/jsme.nocache.js"></script>
+		<link href='http://fonts.googleapis.com/css?family=Roboto:400,100,300,700,500,900' rel='stylesheet' type='text/css'>
+	<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
+
+
+	<noscript>
+
+<!--	<link rel="stylesheet" href="css/skel-noscript.css" >
+	<link rel="stylesheet" href="css/style.css" >
+	<link rel="stylesheet" href="css/style-desktop.css" >-->
+</noscript>
+<script type="text/javascript">
+//  	USER'S SETTINGS:
+	var side = "left"	// you can set this to either 'left' or 'right' -- position of the Jmol panel
+	var w = 60			// you can set this to any integer, meaning percent of window width assigned to Jmol panel
+	var h = 84			// you can set this to any integer, meaning percent of window height assigned to Jmol panel
+	var JmolPath = "jmoljsmol/"	// adjust according to your location of the JSmol library
+//     jmoljsmol/JSmol.min.js --------------
+
+
+
+
+document.writeln('<script src="' + JmolPath + 'JSmol.min.js" type="text/javascript"><' + '/script>');
+
+var jmol="jmol";
+var jme = "jme";
+
+var Info = {
+	//j2sPath: JmolPath + 'j2s',
+  //serverURL: JmolPath + 'php/jsmol.php',
+	width: '100%',
+	height: '80%',
+	color: 'white',
+//	script: 'set zoomLarge off; ',
+	use: 'HTML5',
+	addSelectionOptions: true,
+	serverURL: "http://chemapps.stolaf.edu/jmol/jsmol/php/jsmol.php",
+	disableJ2SLoadMonitor: true,
+	//disableInitialConsole: true,
+	jarPath: "jmoljsmol/java",
+	jarFile: "JmolAppletSigned.jar",
+	j2sPath: "jmoljsmol/j2s",
+	isSigned: true,
+	//defaultModel: ":morphine",
+  script: "set minimizationSteps 1000;console;"
+}
+
+var JmolInfo = {
+	width: 400,
+	height: 400,
+	debug: false,
+	color: "black",
+	use: "HTML5",
+	addSelectionOptions: true,
+	serverURL: "http://chemapps.stolaf.edu/jmol/jsmol/php/jsmol.php",
+	disableJ2SLoadMonitor: true,
+	//disableInitialConsole: true,
+	jarPath: "jmoljsmol/java",
+	jarFile: "JmolAppletSigned.jar",
+	j2sPath: "jmoljsmol/j2s",
+	isSigned: true,
+	//defaultModel: ":morphine",
+	script: "set minimizationSteps 1000;console"
+}
+
+
+
+
+var JMEInfo = {
+	use: "XHTML"
+	,visible: true
+	,divId: "jmediv"
+}
+
+	var JMEInfo1 = {
+		use: "HTML5"
+		,visible: true
+		,divId: "jmediv1"
+    ,options : "autoez;nocanonize"
+
+	//,jarPath: "jme",
+	//,jarFile: "JME.jar"
+	//optional parameters
+	//,"jme" : startingStructure
+}
+
+var cssTx = '<style type="text/css">';
+cssTx += '#JmolPane { position:absolute;' + "left:35%;"  + ' width:45%; top:' + (100-h)/2 + '%; height:' + h + '%;} ';
+cssTx += '#EditorPane { position:absolute;' + "left:0;" + ' width:35%; top:' + (100-h)/2 + '%; height:' + h + '%;} ';
+cssTx += '#ConsolePane { position:absolute;' + "right:0;" + ' width:20%; top:' + (100-h)/2 + '%; height:' + h + '%} ';
+cssTx += '#headerPane { width:100%; top:0; height:' + (100-h)/2 + '%;} ';
+cssTx += '#footerPane { width:100%; top:' + ((100-h)/2+h) + '%; height:' + (100-h)/2 + '%;} ';
+cssTx += '</style>'
+document.writeln(cssTx);
+
+function showSmiles(from3d) {
+	  $("#jsmolsmiles").html(jmol._getSmiles("/opensmiles/"));
+	  $("#jsmesmiles").html(jme._getSmiles());
+	}
+
+</script>
+
+</head>
+
+<body>
+<div id="headerPane" class="textPanels">
+	<h1>Molecular Sketching and Analysis For Organic Chemistry</h1>
+</div> <!--headerPane-->
+
+<div id="JmolPane" class="JmolPanels" >
+
+	<script>
+		jmol = Jmol.getApplet("myjmol", Info)
+		Jmol.script(myjmol, 'load :isooctane');
+	</script>
+
+
+	<br>
+	<input type="submit" onclick="Jmol.show2d(myjmol, true);showSmiles(true)" value="<--" />
+
+	Place JSmol rendering into the JavaScript Molecular Editor (at left)
+
+
+
+</div>
+
+<div id="EditorPane" class="EditorPanels" >
+		<div class="content" style="text-align:center;" >
+
+		<script>
+			jme = Jmol.getJMEApplet(jme, JMEInfo1, myjmol);
+		</script>
+				<div id="jmediv1"  style="width:350px;height:400px;position:absolute;top: 100px;margin-bottom:5%;"></div>
+
+			<br>
+				<input type="submit" onclick="Jmol.show2d(myjmol, false);showSmiles(false)" value="-->" />
+				Place sketch into Jmol (at right)
+		<br>
+  </div> <!--content-->
+</div> <!--mainPane-->
+
+<div id="ConsolePane" class="ConsolePanels" >
+			<br>
+		<script>
+			Jmol.jmolCheckbox(myjmol,"modelKitMode=true","modelKitMode=false","Model Kit (Bar at upper left)", false);
+		</script>
+<div id=myjmol_console style="width:200px;height:400px;position:absolute;top: 100px;margin-bottom:5%;"></div>
+
+</div> <!--ConsolePane   -->
+
+
+<div id="footerPane" class="textPanels">
+	<div class="content" style="text-align:right;">
+		<a href="http://faculty.fairfield.edu/mkubasik/jmolpages/editor.2018.1.html">Mobile version </a>   ------
+		<a href="http://faculty.fairfield.edu/mkubasik/jmolpages/editor.2018.html">Previous version  </a>  ------
+		<a href="http://www.fairfield.edu/chemistry"> Department of Chemistry & Biochemistry</a>
+	</div> <!--content-->
+</div> <!--footerPane-->
+</body>
+</html>
