@@ -1,0 +1,978 @@
+<!doctype html>
+<html><head><title>Lab 01: Intro to Jmol and Molecular Modeling</title><meta charset="UTF-8"><link href="http://fonts.googleapis.com/css?family=Crimson+Text:400,400italic,700,700italic|Roboto:400,700,700italic,400italic" rel="stylesheet" type="text/css"><style>/*
+ * Copyright 2014 Quip
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may
+ * not use this file except in compliance with the License. You may obtain
+ * a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+ * License for the specific language governing permissions and limitations
+ * under the License.
+ */
+
+body {
+    font-size: 15px;
+    color: #333;
+    background: white;
+    padding: 60px 95px;
+    max-width: 900px;
+    margin: 0 auto;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern";
+    font-kerning: normal;
+    -moz-font-feature-settings: "kern";
+    -webkit-font-feature-settings: "kern";
+}
+
+/* Headings */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+th {
+    font-family: Roboto, sans-serif;
+    font-weight: 700;
+    margin: 0;
+    margin-top: 1.25em;
+    margin-bottom: 0.75em;
+}
+
+h1 {
+    font-size: 35px;
+    line-height: 42px;
+}
+
+h1:first-child {
+    margin-top: 0;
+}
+
+h2 {
+    font-size: 22px;
+    line-height: 22px;
+}
+
+h3 {
+    font-size: 18px;
+    line-height: 16px;
+}
+
+h4,
+h5,
+h6 {
+    font-size: 15px;
+    line-height: 14px;
+}
+h5 {
+    font-style: italic;
+}
+
+h6 {
+    font-weight: unset;
+    text-decoration: underline;
+}
+
+.capitalize-h3 h3 {
+    text-transform: uppercase;
+}
+
+/* Body text */
+body,
+p,
+ul,
+ol,
+td {
+    font-family: "Crimson Text", serif;
+    font-size: 16px;
+    line-height: 20px;
+}
+
+blockquote,
+q {
+    display: block;
+    margin: 1em 0;
+    font-style: italic;
+}
+
+blockquote a,
+q a {
+    text-decoration: underline;
+}
+
+blockquote {
+    padding-left: 10px;
+    border-left: 4px solid #a6a6a6;
+}
+
+q {
+    color: #a6a6a6;
+    line-height: 40px;
+    font-size: 24px;
+    text-align: center;
+    quotes: none;
+}
+
+q a {
+    color: #a6a6a6;
+}
+
+code,
+pre {
+    font-family: Consolas, "Liberation Mono", Menlo, "Courier Prime Web",
+        Courier, monospace;
+    background: #f2f2f2;
+}
+
+code {
+    padding: 1px;
+    margin: 0 -1px;
+    border-radius: 3px;
+}
+
+pre {
+    display: block;
+    line-height: 20px;
+    text-shadow: 0 1px white;
+    padding: 5px 5px 5px 30px;
+    white-space: nowrap;
+    position: relative;
+    margin: 1em 0;
+}
+
+pre:before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 15px;
+    border-left: solid 1px #dadada;
+}
+
+/* Text Alignment */
+.line {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.align-center {
+    text-align: center;
+}
+
+.align-right {
+    text-align: end;
+}
+
+/* Lists */
+div[data-section-style="5"],
+div[data-section-style="6"],
+div[data-section-style="7"] {
+    margin: 12px 0;
+}
+
+ul {
+    padding: 0 0 0 40px;
+}
+
+ul li {
+    margin-bottom: 0.4em;
+}
+
+/* Bulleted list */
+div[data-section-style="5"] ul {
+    list-style-type: disc;
+}
+div[data-section-style="5"] ul ul {
+    list-style-type: circle;
+}
+div[data-section-style="5"] ul ul ul {
+    list-style-type: square;
+}
+div[data-section-style="5"] ul ul ul ul {
+    list-style-type: disc;
+}
+div[data-section-style="5"] ul ul ul ul ul {
+    list-style-type: circle;
+}
+div[data-section-style="5"] ul ul ul ul ul ul {
+    list-style-type: square;
+}
+
+/* Numbered list */
+div[data-section-style="6"] ul {
+    list-style-type: decimal;
+}
+div[data-section-style="6"] ul ul {
+    list-style-type: lower-alpha;
+}
+div[data-section-style="6"] ul ul ul {
+    list-style-type: lower-roman;
+}
+div[data-section-style="6"] ul ul ul ul {
+    list-style-type: decimal;
+}
+div[data-section-style="6"] ul ul ul ul ul {
+    list-style-type: lower-alpha;
+}
+div[data-section-style="6"] ul ul ul ul ul ul {
+    list-style-type: lower-roman;
+}
+
+/* Checklist */
+div[data-section-style="7"] ul {
+    list-style-type: none;
+}
+
+div[data-section-style="7"] ul li:before {
+    content: "\2610";
+    position: absolute;
+    display: inline;
+    margin-right: 1.2em;
+    margin-left: -1.2em;
+}
+
+div[data-section-style="7"] ul li.checked {
+    text-decoration: line-through;
+}
+
+div[data-section-style="7"] ul li.checked:before {
+    content: "\2611";
+    text-decoration: none;
+}
+
+/* Tables */
+div[data-section-style="8"] {
+    margin: 12px 0;
+}
+
+table {
+    border-spacing: 0;
+    border-collapse: separate;
+    border: solid 1px #bbb;
+    table-layout: fixed;
+    position: relative;
+}
+
+table th,
+table td {
+    padding: 2px 2px 0;
+    min-width: 1.5em;
+    word-wrap: break-word;
+}
+
+table th {
+    border-bottom: 1px solid #c7cbd1;
+    background: #f2f2f2;
+    font-weight: bold;
+    vertical-align: bottom;
+    color: #3a4449;
+    text-align: center;
+}
+
+table td {
+    padding-top: 0;
+    border-left: 1px solid #c7cbd1;
+    border-top: 1px solid #c7cbd1;
+    vertical-align: top;
+}
+
+table td.bold {
+    font-weight: bold;
+}
+
+table td.italic {
+    font-style: italic;
+}
+
+table td.underline {
+    text-decoration: underline;
+}
+
+table td.strikethrough {
+    text-decoration: line-through;
+}
+
+table td.underline.strikethrough {
+    text-decoration: underline line-through;
+}
+
+table td:first-child {
+    border-left: hidden;
+}
+
+table tr:first-child td {
+    border-top: hidden;
+}
+
+/* Images */
+div[data-section-style="11"] {
+    margin-top: 20px;
+    margin-bottom: 20px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+div[data-section-style="11"][data-section-float="0"] {
+    clear: both;
+    text-align: center;
+}
+
+div[data-section-style="11"][data-section-float="1"] {
+    float: left;
+    clear: left;
+    margin-right: 20px;
+}
+
+div[data-section-style="11"][data-section-float="2"] {
+    float: right;
+    clear: right;
+    margin-left: 20px;
+}
+
+div[data-section-style="11"] img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: auto;
+}
+
+div[data-section-style="11"].show-border {
+    outline: 1px solid rgba(0, 0, 0, 0.12);
+    box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.05);
+}
+
+hr {
+    width: 70px;
+    margin: 20px auto;
+}
+
+/* Apps */
+div[data-section-style="19"].placeholder {
+    margin: 0.8em auto;
+    padding: 4px 0;
+    display: block;
+    color: #3d87f5;
+    text-align: center;
+    border: 1px solid rgba(41, 182, 242, 0.2);
+    border-radius: 3px;
+    background: #e9f8fe;
+    font-family: Roboto, sans-serif;
+}
+
+div[data-section-style="19"].first-party-element {
+    margin-bottom: 10px;
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+
+div[data-section-style="19"].first-party-element.kanban {
+    background-image: url("https://quip-cdn.com/nK0hSyhsb4jrLIL2s5Ma-g");
+    height: 166px;
+}
+
+div[data-section-style="19"].first-party-element.calendar {
+    background-image: url("https://quip-cdn.com/OYujqLny03RILxcLIiyERg");
+    height: 244px;
+}
+
+div[data-section-style="19"].first-party-element.poll {
+    background-image: url("https://quip-cdn.com/fbIiFrcKGv__4NB7CBfxoA");
+    height: 116px;
+}
+
+div[data-section-style="19"].first-party-element.countdown {
+    background-image: url("https://quip-cdn.com/3bPhykD2dBei9sSjCWteTQ");
+    height: 96px;
+}
+
+div[data-section-style="19"].first-party-element.process_bar {
+    background-image: url("https://quip-cdn.com/ybQlHnHEIIBLog5rZmYs_w");
+    height: 36px;
+}
+
+div[data-section-style="19"].first-party-element.project_tracker {
+    background-image: url("https://quip-cdn.com/OFQU087b4Mxzz1ZaHwtjXA");
+    height: 164px;
+}
+
+div[data-section-style="19"] img {
+    margin: 0.5em;
+}
+
+div[data-section-style="19"] img.masked-image {
+    margin: 0;
+    transform-origin: top left;
+}
+
+div[data-section-style="19"] .image-mask {
+    position: relative;
+    overflow: hidden;
+}
+/*
+ * Copyright 2019 Quip
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may
+ * not use this file except in compliance with the License. You may obtain
+ * a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+ * License for the specific language governing permissions and limitations
+ * under the License.
+ */
+
+body {
+    counter-reset: indent0 indent1 indent2 indent3 indent4 indent5 indent6
+        indent7 indent8;
+}
+
+/* Numbered list */
+div[data-section-style="6"] {
+    counter-reset: indent0 indent1 indent2 indent3 indent4 indent5 indent6
+        indent7 indent8;
+}
+div[data-section-style="6"].list-numbering-continue {
+    counter-reset: none;
+}
+div[data-section-style="6"].list-numbering-restart-at {
+    counter-reset: indent0 var(--indent0) indent1 indent2 indent3 indent4
+        indent5 indent6 indent7 indent8;
+}
+div[data-section-style="6"] ul {
+    /* indent0 is not reset since it is shared across the div elements */
+    list-style-type: none !important;
+}
+div[data-section-style="6"] ul ul {
+    counter-reset: indent1;
+}
+div[data-section-style="6"] ul ul ul {
+    counter-reset: indent2;
+}
+div[data-section-style="6"] ul ul ul ul {
+    counter-reset: indent3;
+}
+div[data-section-style="6"] ul ul ul ul ul {
+    counter-reset: indent4;
+}
+div[data-section-style="6"] ul ul ul ul ul ul {
+    counter-reset: indent5;
+}
+div[data-section-style="6"] ul li {
+    counter-increment: indent0;
+}
+div[data-section-style="6"] ul ul li {
+    counter-increment: indent1;
+}
+div[data-section-style="6"] ul ul ul li {
+    counter-increment: indent2;
+}
+div[data-section-style="6"] ul ul ul ul li {
+    counter-increment: indent3;
+}
+div[data-section-style="6"] ul ul ul ul ul li {
+    counter-increment: indent4;
+}
+div[data-section-style="6"] ul ul ul ul ul ul li {
+    counter-increment: indent5;
+}
+div[data-section-style="6"] ul li:before {
+    content: counter(indent0, decimal) ". ";
+}
+div[data-section-style="6"] ul ul li:before {
+    content: counter(indent1, lower-alpha) ". ";
+}
+div[data-section-style="6"] ul ul ul li:before {
+    content: counter(indent2, lower-roman) ". ";
+}
+div[data-section-style="6"] ul ul ul ul li:before {
+    content: counter(indent3, decimal) ". ";
+}
+div[data-section-style="6"] ul ul ul ul ul li:before {
+    content: counter(indent4, lower-alpha) ". ";
+}
+div[data-section-style="6"] ul ul ul ul ul ul li:before {
+    content: counter(indent5, lower-roman) ". ";
+}
+</style></head><body><h1 id='temp:C:DRad502f9690b53466e8ff9303b4'>Lab 01: Intro to Jmol and Molecular Modeling</h1>
+
+<div data-section-style='11' style='max-width:100%' class=''><img src='https://quip.com/blob/DRaAAA9z3Mb/lKuMiddC0k5yhEmFKV0Www?a=VcUOEKPdgGplacwpRtcNieWv9kdKO4hRPjyh04jhvk8a' id='temp:C:DRa45db6ba8453e4458916336227' width='800' height='533' alt="2002-molecular_machiner_lowres.png"></img></div><p id='temp:C:DRa9391872403214b689f4620e50' class='line align-center'><i>A visual tour of biologically-important proteins in the Protein Data Bank (PDB). </i></p>
+
+<p id='temp:C:DRa148f041268d94cc5bf323a055' class='line align-center'><i>Jmol is a molecular modeling program used to visualize PDB structures. </i></p>
+
+<p id='temp:C:DRa7833ffb158b6434fb3468765d' class='line align-center'>​</p>
+
+<h2 id='temp:C:DRa59fc7bd9f9a045b5b04ff8679'><b><b>Objective:</b></b> </h2>
+
+<p id='temp:C:DRab659b6469d1a43aebfa1025ef' class='line'>To study the active site of an identified protease using Jmol and protein structures from the Protein Data Bank</p>
+
+<p id='temp:C:DRa4b650a048d69471db57816c20' class='line'>​</p>
+
+<h2 id='temp:C:DRacfe9fe041dbf4c23853750ac8'><b>Pre-lab Exercise</b></h2>
+
+<div data-section-style='6' class="" style=""><ul id='temp:C:DRa3c106da831f44d1e846352153'><li id='temp:C:DRab72094ff9ff1418c83d2145f0' class='' style='' value='1'><span id='temp:C:DRab72094ff9ff1418c83d2145f0'>Access <a href="https://faculty.fairfield.edu/mkubasik/jmolpages/Biochem_I_Jmol.htm">JMol</a></span>
+
+<br/></li><li id='temp:C:DRa85bfe561170b4e3d84d87bfd0' class='' style=''><span id='temp:C:DRa85bfe561170b4e3d84d87bfd0'>Complete the <control data-remapped="true" id="temp:C:DRaed83253fcfe64c5a9cc8a45ac"><a href="https://fairfield.quip.com/gVuQAwajQF4u#temp:C:DRa99747f1d0c4a453c96f74ffab">Background Reading Assignment</a></control></span>
+
+<br/></li><li id='temp:C:DRab318597d99554166a97356326' class='' style=''><span id='temp:C:DRab318597d99554166a97356326'>Watch the first ~4 mins of <a href="https://youtu.be/wvTv8TqWC48?si=B7u3XXIdlgQg2ZoS">What is a Protein?</a></span>
+
+<br/></li></ul></div><p id='temp:C:DRab3e40691c11f4b1ea3bd24167' class='line'>​</p>
+
+<h2 id='temp:C:DRa99747f1d0c4a453c96f74ffab'>Background Reading Assignment</h2>
+
+<p id='temp:C:DRa88e38f6e78b64fe4bf6c0dae1' class='line'>Gaining an understanding of protein and nucleic acid structure is an important part of learning biochemistry. Your textbook has excellent illustrations, but they are limited by being two-dimensional representations of three-dimensional structures. A number of computer programs are available that display molecular structures you can interact with by moving, rotating, zooming in and out, and displaying in different ways. Using these programs makes it much easier to gain an appreciation of three-dimensional structure.</p>
+
+<p id='temp:C:DRa7d3b5f67acce4b8aa989aa6c0' class='line'>​</p>
+
+<p id='temp:C:DRada690e4125ef49daaacd851c4' class='line'>Biochemists determine the three-dimensional structure of proteins and nucleic acids using X-ray crystallography, NMR (nuclear magnetic resonance) spectroscopy, or cryo-electron microscopy (cryo-EM). The result is a model of the structure in which it is possible to specify the location of every atom by its x, y, and z coordinates. A list of these coordinates along with other information is deposited as a structure file in the <a href="https://www.rcsb.org/">Protein Data Bank (PDB)</a>, which is maintained on a server at Rutgers University in New Jersey. Using a variety of programs, both freely available software and commercial programs, anyone can easily download the coordinates of a macromolecule and display it on a personal computer. <br><br>Biochemists use such programs to explore protein and nucleic acid structure, plan experiments, and interpret experimental findings. The use of these programs has become one of the indispensable tools of every biochemist. One of these programs is Jmol, which is used widely by biochemists. It requires the use of typed instructions in addition to menus, but most people find it easier to use than other completely menu-operated programs. It is among the easiest to learn of the programs that are available. </p>
+
+<p id='temp:C:DRaa594963e71814e31b5c8abde8' class='line'>​</p>
+
+<p id='temp:C:DRa1bada47275a24995a13f0c3f2' class='line'>Jmol is constantly being revised and updated, so many of the instructions have had to be modified to keep up with changes in the software. Also, the PDB website and others referenced in the manual are constantly making changes that may make some instructions in this manual out-of-date. On top of that, many of the older files have been recently "remediated" in such a way that the commands in the manual have had to be changed to work with them. So if you come across anything that seems to be incorrect or instructions that are difficult to understand, please let your instructor know! </p>
+
+<p id='temp:C:DRa44d10bbaa3ab449db153d8ac0' class='line'>​</p>
+
+<p id='temp:C:DRa57bef3958d2640d688879c156' class='line'>Hopefully your experience with these lessons will give you a better appreciation of protein and nucleic acid structure and will equip you with tools that you can use as you pursue a career in science or in fields related to medicine.</p>
+
+<p id='temp:C:DRa42c77447fc3249be876b9e449' class='line'>​</p>
+
+<p id='temp:C:DRa746417cef24e467aad13bed11' class='line'>​</p>
+
+<p id='temp:C:DRa21e9c277431645938fb58456b' class='line'>​</p>
+
+<hr style='width:100%'><q id='temp:C:DRac353bbf551f94832ba1ce6ca9' class='align-center'>Before beginning, open the assignment questions in Gradescope. <span style="color:#3d87f5" textcolor="#3d87f5">You should complete these questions as you work through the lab exercise.</span> </q>
+
+<p id='temp:C:DRac554ae9090804571bb7cc091c' class='line align-center'>​</p>
+
+<hr style='width:100%'><p id='temp:C:DRa1b2fcc34b269432ca085e7519' class='line'>​</p>
+
+<h2 id='temp:C:DRa8983ac315e674cd196f0b1eb3'><b>GETTING STARTED WITH THE PDB DATABASE</b></h2>
+
+<p id='temp:C:DRaddce2dd5207a417aaac3398cf' class='line'>​</p>
+
+<h3 id='temp:C:DRa036649679ec0458691af83fdc'>Exploring the Protein Data Bank (PDB) Website:</h3>
+
+<div data-section-style='6' class="" style=""><ul id='temp:C:DRace56999188ee42929fe25db6b'><li id='temp:C:DRa5570dbf9a9b3475787069e21e' class='' style='' value='1'><span id='temp:C:DRa5570dbf9a9b3475787069e21e'>Go to the web page of the Protein Data Bank at <b><a href="https://www.rcsb.org/">www.rcsb.org</a></b>. In the search box at the top of the page, type <b>1AL1</b>. Click on <b>Go<b> </b></b>or hit <b>Return</b>. You will get a page with information about the molecule; this is the <b>Structure Summary<b> </b></b>tab. It has information about who deposited the data, the date the data was deposited, the method of structure determination (X-ray diffraction in this case), and the resolution (2.7 Å). The R-value is a measure of how well the 3-D model fits the data. The <a href="https://files.rcsb.org/pub/pdb/validation_reports/al/1al1/1al1_full_validation.pdf">wwPDB Validation</a><b><b> </b></b>has information of interest to crystallographers about the quality of the structure, including how well it fits the X-ray crystallography data, how well the bond lengths and angles conform to standard values, and how well it avoids steric clashes. </span>
+
+<br/></li></ul></div><p id='temp:C:DRa997d0c8eeba841879fb132c25' class='line'>​</p>
+
+<p id='temp:C:DRa05dd8daed23843d5bcb483b37' class='line'>Next comes the <b>Literature</b> box, which shows the citation and abstract of the journal article in which the structure was first published. There is a description of the molecule in the <b>Macromolecules </b>box; in this case the molecule is a 12-amino acid residue peptide with the sequence<b> ELLKKLLEELKG</b>. The <b>Modified Monomer </b>section tells us that there is an acetyl group at the <i>N</i>-terminus. The <b>Small Molecules </b>box tells us about non-amino acid molecules present in the structure. The <b>Ligands </b>box tells us that in addition to the peptide there is a sulfate ion. </p>
+
+<p id='temp:C:DRa4149fcf0266c4febafcc8e17d' class='line'>​</p>
+
+<p id='temp:C:DRa1d4c479e05c142d383ba7bce5' class='line'>If you scroll back to the top left, there is an image of the molecule consisting of a rainbow helix with a red extension (the acetyl group) at one end and a sulfate ion bound at the other end.</p>
+
+<p id='temp:C:DRacd9d12fb71d340f99028ab2b0' class='line'>​</p>
+
+<p id='temp:C:DRad5c1a5c44ee7419da2f2728a0' class='line'>​</p>
+
+<h2 id='temp:C:DRa69500e44b1134c8db94c60261'><u>Loading A Structure from PDB</u></h2>
+
+<div data-section-style='6' class="" style=""><ul id='temp:C:DRac1646e8ba6454155ac5e7d371'><li id='temp:C:DRa531053cfbed74139a1373491f' class='' style='' value='1'><span id='temp:C:DRa531053cfbed74139a1373491f'>When you first open up the <a href="https://faculty.fairfield.edu/mkubasik/jmolpages/Biochem_I_Jmol.htm">JMol</a> webpage you will see:</span>
+
+<br/></li></ul></div><div data-section-style='11' style='max-width:100%' class=''><img src='https://quip.com/blob/DRaAAA9z3Mb/oxOYn45XxkzcugvWgPmQBw?a=JY8Aiz1kVwHIfmpoUQ6AlsKM08Y1DCaoWAf4I0NhwuEa' id='temp:C:DRa1e7f644fdb104019af25b23c3' width='800' height='457' alt="Screenshot 2025-08-26 at 12.37.28 PM.png"></img></div><div data-section-style='6' class="list-numbering-restart-at" style="--indent0: 2"><ul id='temp:C:DRa040e8301a3024aa2b4ff8fe13'><li id='temp:C:DRa725a64b4efd948f295993ef3a' class='' style='' value='1'><span id='temp:C:DRa725a64b4efd948f295993ef3a'>To load a new structure from PDB, select <b>Open a console window</b> at the top of the screen and type “load=PDB/xxxx” where x is the PDB entry code. For this lab, we will be loading PDB entry <b>1AL1</b>, so type “load=PDB/1AL1” into the console. Omit the quotation marks. Select <b>Run</b> to display the structure. </span>
+
+<br/></li></ul></div><p id='temp:C:DRa53e0750e9a8e4fae84e5a978d' class='line'>​</p>
+
+<h2 id='temp:C:DRaec8e95630d2547ed968e80d84'><b><u>EXERCISE 1 – Basics of Secondary and Tertiary Structure</u></b></h2>
+
+<p id='temp:C:DRaa4e26b4c57974bcab668947c7' class='line'>​</p>
+
+<h3 id='temp:C:DRadb4d5b1055b048f490a0de2b6'><b>GETTING FAMILIAR WITH THE JMOL WINDOW:</b></h3>
+
+<div data-section-style='6' class="" style=""><ul id='temp:C:DRa30b99c67abc6486a88ab33a6d'><li id='temp:C:DRaa178083be979404fb75b30fa8' class='' style='' value='1'><span id='temp:C:DRaa178083be979404fb75b30fa8'>Practice manipulating the molecule with your mouse:</span>
+
+<br/></li></ul></div><div data-section-style='13'><table id='temp:C:DRa650b7303103e462580ddfcf96' title='Sheet1' style='width: 32.9333em'><thead><tr><th class='empty' style='width: 2em'/><th id='temp:C:DRadf2129af414a466e98bec9914' class='empty' style='width: 9em'>A<br/></th><th id='temp:C:DRaa2d59eb5384c45288a01b07b3' class='empty' style='width: 9.4em'>B<br/></th><th id='temp:C:DRaee3eca0178174aecba5107ca1' class='empty' style='width: 8.53333em'>C<br/></th><th id='temp:C:DRab8199f7cd592474e981ace7b8' class='empty' style='width: 6em'>D<br/></th></tr></thead><tbody><tr id='temp:C:DRae973715ffc654aaba3e89dd03'><td style='background-color:#f0f0f0'>1</td><td id='temp:s:temp:C:DRae973715ffc654aaba3e89dd03;temp:C:DRaa6ef32dd070041afaecab2739' style='' class='bold' data-quip-cell-format="{&quot;type&quot;:&quot;TEXT&quot;}" data-quip-cell-raw-content="Molecule Action"><span id='temp:s:temp:C:DRae973715ffc654aaba3e89dd03;temp:C:DRaa6ef32dd070041afaecab2739'>Molecule Action</span>
+
+<br/></td><td id='temp:s:temp:C:DRae973715ffc654aaba3e89dd03;temp:C:DRa99af875ad3434ca9bce19581f' style='' class='bold' data-quip-cell-format="{&quot;type&quot;:&quot;TEXT&quot;}" data-quip-cell-raw-content="Mousepad Action"><span id='temp:s:temp:C:DRae973715ffc654aaba3e89dd03;temp:C:DRa99af875ad3434ca9bce19581f'>Mousepad Action</span>
+
+<br/></td><td id='temp:s:temp:C:DRae973715ffc654aaba3e89dd03;temp:C:DRa5c4accbd934f4aa2baf596d7f' style='' class='bold' data-quip-cell-format="{&quot;type&quot;:&quot;TEXT&quot;}" data-quip-cell-raw-content="Track Pad Action"><span id='temp:s:temp:C:DRae973715ffc654aaba3e89dd03;temp:C:DRa5c4accbd934f4aa2baf596d7f'>Track Pad Action</span>
+
+<br/></td><td id='temp:s:temp:C:DRae973715ffc654aaba3e89dd03;temp:C:DRa5b081fb2968748e9a1eb2ff11' style='' class='bold' data-quip-cell-format="{&quot;type&quot;:&quot;TEXT&quot;}" data-quip-cell-raw-content="Key(s)"><span id='temp:s:temp:C:DRae973715ffc654aaba3e89dd03;temp:C:DRa5b081fb2968748e9a1eb2ff11'>Key(s)</span>
+
+<br/></td></tr><tr id='temp:C:DRa623ad3282115454da8a2a3e1e'><td style='background-color:#f0f0f0'>2</td><td id='temp:s:temp:C:DRa623ad3282115454da8a2a3e1e;temp:C:DRaa6ef32dd070041afaecab2739' style='' data-quip-cell-format="{&quot;type&quot;:&quot;TEXT&quot;}" data-quip-cell-raw-content="Rotate in X-Y plane"><span id='temp:s:temp:C:DRa623ad3282115454da8a2a3e1e;temp:C:DRaa6ef32dd070041afaecab2739'>Rotate in X-Y plane</span>
+
+<br/></td><td id='temp:s:temp:C:DRa623ad3282115454da8a2a3e1e;temp:C:DRa99af875ad3434ca9bce19581f' style='' data-quip-cell-format="{&quot;type&quot;:&quot;TEXT&quot;}" data-quip-cell-raw-content="Click + drag"><span id='temp:s:temp:C:DRa623ad3282115454da8a2a3e1e;temp:C:DRa99af875ad3434ca9bce19581f'>Click + drag</span>
+
+<br/></td><td id='temp:s:temp:C:DRa623ad3282115454da8a2a3e1e;temp:C:DRa5c4accbd934f4aa2baf596d7f' style='' data-quip-cell-format="{&quot;type&quot;:&quot;TEXT&quot;}" data-quip-cell-raw-content="Click + drag"><span id='temp:s:temp:C:DRa623ad3282115454da8a2a3e1e;temp:C:DRa5c4accbd934f4aa2baf596d7f'>Click + drag</span>
+
+<br/></td><td id='temp:s:temp:C:DRa623ad3282115454da8a2a3e1e;temp:C:DRa5b081fb2968748e9a1eb2ff11' style='' class='italic' data-quip-cell-format="{&quot;type&quot;:&quot;TEXT&quot;}" data-quip-cell-raw-content="(none)"><span id='temp:s:temp:C:DRa623ad3282115454da8a2a3e1e;temp:C:DRa5b081fb2968748e9a1eb2ff11'>(none)</span>
+
+<br/></td></tr><tr id='temp:C:DRa742334a4ff474dad8a0c38a52'><td style='background-color:#f0f0f0'>3</td><td id='temp:s:temp:C:DRa742334a4ff474dad8a0c38a52;temp:C:DRaa6ef32dd070041afaecab2739' style='' data-quip-cell-format="{&quot;type&quot;:&quot;TEXT&quot;}" data-quip-cell-raw-content="Rotate in Z plane"><span id='temp:s:temp:C:DRa742334a4ff474dad8a0c38a52;temp:C:DRaa6ef32dd070041afaecab2739'>Rotate in Z plane</span>
+
+<br/></td><td id='temp:s:temp:C:DRa742334a4ff474dad8a0c38a52;temp:C:DRa99af875ad3434ca9bce19581f' style='' data-quip-cell-format="{&quot;type&quot;:&quot;TEXT&quot;}" data-quip-cell-raw-content="Click + drag LEFT or RIGHT"><span id='temp:s:temp:C:DRa742334a4ff474dad8a0c38a52;temp:C:DRa99af875ad3434ca9bce19581f'>Click + drag LEFT or RIGHT</span>
+
+<br/></td><td id='temp:s:temp:C:DRa742334a4ff474dad8a0c38a52;temp:C:DRa5c4accbd934f4aa2baf596d7f' style='' data-quip-cell-format="{&quot;type&quot;:&quot;TEXT&quot;}" data-quip-cell-raw-content="Click + drag"><span id='temp:s:temp:C:DRa742334a4ff474dad8a0c38a52;temp:C:DRa5c4accbd934f4aa2baf596d7f'>Click + drag</span>
+
+<br/></td><td id='temp:s:temp:C:DRa742334a4ff474dad8a0c38a52;temp:C:DRa5b081fb2968748e9a1eb2ff11' style='' data-quip-cell-format="{&quot;type&quot;:&quot;TEXT&quot;}" data-quip-cell-raw-content="SHIFT"><span id='temp:s:temp:C:DRa742334a4ff474dad8a0c38a52;temp:C:DRa5b081fb2968748e9a1eb2ff11'>SHIFT</span>
+
+<br/></td></tr><tr id='temp:C:DRae6ee315673e54333b89a4a255'><td style='background-color:#f0f0f0'>4</td><td id='temp:s:temp:C:DRae6ee315673e54333b89a4a255;temp:C:DRaa6ef32dd070041afaecab2739' style='' data-quip-cell-format="{&quot;type&quot;:&quot;TEXT&quot;}" data-quip-cell-raw-content="To Zoom In/Zoom Out"><span id='temp:s:temp:C:DRae6ee315673e54333b89a4a255;temp:C:DRaa6ef32dd070041afaecab2739'>To Zoom In/Zoom Out</span>
+
+<br/></td><td id='temp:s:temp:C:DRae6ee315673e54333b89a4a255;temp:C:DRa99af875ad3434ca9bce19581f' style='' data-quip-cell-format="{&quot;type&quot;:&quot;TEXT&quot;}" data-quip-cell-raw-content="Click + drag UP or DOWN"><span id='temp:s:temp:C:DRae6ee315673e54333b89a4a255;temp:C:DRa99af875ad3434ca9bce19581f'>Click + drag UP or DOWN</span>
+
+<br/></td><td id='temp:s:temp:C:DRae6ee315673e54333b89a4a255;temp:C:DRa5c4accbd934f4aa2baf596d7f' style='' data-quip-cell-format="{&quot;type&quot;:&quot;TEXT&quot;}" data-quip-cell-raw-content="Scroll UP or DOWN"><span id='temp:s:temp:C:DRae6ee315673e54333b89a4a255;temp:C:DRa5c4accbd934f4aa2baf596d7f'>Scroll UP or DOWN</span>
+
+<br/></td><td id='temp:s:temp:C:DRae6ee315673e54333b89a4a255;temp:C:DRa5b081fb2968748e9a1eb2ff11' style='' data-quip-cell-format="{&quot;type&quot;:&quot;TEXT&quot;}" data-quip-cell-raw-content="SHIFT"><span id='temp:s:temp:C:DRae6ee315673e54333b89a4a255;temp:C:DRa5b081fb2968748e9a1eb2ff11'>SHIFT</span>
+
+<br/></td></tr></tbody></table></div><p id='temp:C:DRa2bbefbde6c484dcfb09658202' class='line'>​</p>
+
+<div data-section-style='6' class="list-numbering-restart-at" style="--indent0: 2"><ul id='temp:C:DRa85b98571fed348038c73a6e16'><li id='temp:C:DRa01076332304f45e094885c89c' class='' style='' value='1'><span id='temp:C:DRa01076332304f45e094885c89c'>Familiarize yourself with different representations of the peptide. </span>
+
+<br/></li></ul></div><p id='temp:C:DRa0bdbe53610ec47c9944b84043' class='line'>Initially the image of the molecule will be a cartoon showing a magenta-colored helix, along with ball-and-stick representations of the two non-amino acid groups, the acetyl and sulfate groups mentioned above.</p>
+
+<p id='temp:C:DRa5b2267c452414dd18101c93e2' class='line'>​</p>
+
+<p id='temp:C:DRacf84df7b90cb4637ab52211f4' class='line'>We can display the molecule in many different ways. One way to do this is by using the the pop-up menu. On a PC: right click to bring up the pop-up menu. On a Mac, control + click on the JMol window to bring up the pop-up menu.</p>
+
+<p id='temp:C:DRa5b36a1fa22c14d6e9be4e41c3' class='line'>​</p>
+
+<div style="display: flex" data-quip-columns="2"><div style="flex: 3 3 0"><div data-section-style='11' style='max-width:100%' class=''><img src='https://quip.com/blob/DRaAAA9z3Mb/Nh_SdR56BMS8zAMP2ow9XA?a=vuaywsgFJ8nlKIi49EORbhmwuxyCfIu65VmhDVPN3Xca' id='temp:C:DRa01585a3352c2479481c04d134' alt="Screenshot 2025-01-23 at 2.57.51 PM.png"></img></div><p id='temp:C:DRafeec29492713404fa6d700d71' class='line'>​</p>
+
+</div><div style="flex: 3 3 0"><p id='temp:C:DRa58b94a7b12d040a1b1c7b79d8' class='line'>​</p>
+
+</div></div><h3 id='temp:C:DRa1795e544993f484e851d178b2'>Understanding peptide representations:</h3>
+
+<div data-section-style='7' class="" style=""><ul id='temp:C:DRa536361750b3b4385a68305463'><li id='temp:C:DRa2afedabe481e41569d05af9a5' class='parent' style='' value='1'><span id='temp:C:DRa2afedabe481e41569d05af9a5'>Choosing <b>Style</b> → <b>Scheme</b> → <b>CPK Spacefill</b> displays each of the atoms as a sphere with a radius equal to the van der Waals radius of the atom and colored using the <b>Corey-Pauling-Koltun (CPK) </b>scheme:</span>
+
+<br/></li><ul><ul><li id='temp:C:DRaf9cee57d0d6f481cad2078745' class='' style=''><span id='temp:C:DRaf9cee57d0d6f481cad2078745'>Carbon = <span style="color:#666666" textcolor="#666666"><b>grey</b></span></span>
+
+<br/></li><li id='temp:C:DRa2b83e3fbbff54ed9ad41ee107' class='' style=''><span id='temp:C:DRa2b83e3fbbff54ed9ad41ee107'>Oxygen = <span style="color:#ff3633" textcolor="#ff3633"><b>red</b></span></span>
+
+<br/></li><li id='temp:C:DRaff2cd488df2e43f0aa5fbfac7' class='' style=''><span id='temp:C:DRaff2cd488df2e43f0aa5fbfac7'>Nitrogen = <span style="color:#0a54c2" textcolor="#0a54c2"><b>blue</b></span> </span>
+
+<br/></li><li id='temp:C:DRa1ace61a29f4940738a9e34951' class='' style=''><span id='temp:C:DRa1ace61a29f4940738a9e34951'>Hydrogen = <b><span bgcolor="#231f20" style="background-color:#231f20">white</span> (generally not detected in X-ray structures)</b></span>
+
+<br/></li><li id='temp:C:DRa82950520274a4ceba98dba18a' class='' style=''><span id='temp:C:DRa82950520274a4ceba98dba18a'>Sulfur or Phosphorus = <span bgcolor="#231f20" style="background-color:#231f20"><span style="color:#ffe600" textcolor="#ffe600"><b>yellow</b></span></span> </span>
+
+<br/></li></ul></ul><li id='temp:C:DRa29e0c58755be417eaca7b16db' class='' style=''><span id='temp:C:DRa29e0c58755be417eaca7b16db'><b>Style → </b><b>Scheme → </b><b>Ball and Stick<b> </b></b>displays the atoms as spheres with a radius that is 20% of the van der Waals radius; the bonds are displayed as lines 0.15 Å in diameter. You can control these parameters: Choose <b>Style → </b><b>Bonds → </b><b>0.25 Å<b> </b></b>to make the bonds thicker or <b>Style → </b><b>Atoms → </b><b>50% van der Waals<b> </b></b>to make the atoms larger. <b>Style → </b><b>Atoms → </b><b>Off<b> </b></b>gives a representation with bonds only. </span>
+
+<br/></li><li id='temp:C:DRacd1320d25c6d42629a026b206' class='' style=''><span id='temp:C:DRacd1320d25c6d42629a026b206'>Also try <b>Style → </b><b>Scheme → </b><b>Wireframe<b> </b></b>and <b>Style → </b><b>Scheme → </b><b>Trace</b><b><b> </b></b>(which shows a trace of the N and C atoms of the polypeptide backbone) or <b>Style/Scheme/Cartoon<b> </b></b>to restore the cartoon view of the helix.</span>
+
+<br/></li></ul></div><p id='temp:C:DRa8762bf7d3aeb4f918df8914d7' class='line'>​</p>
+
+<p id='temp:C:DRa55d2d6ad3e5846d2b67ccea13' class='line align-center'><span style="color:#3d87f5" textcolor="#3d87f5"><b>ANSWER GRADESCOPE QUESTION #1</b></span></p>
+
+<p id='temp:C:DRae47bd03dca9241c4b65e9b1bc' class='line'>​</p>
+
+<h3 id='temp:C:DRa5e0dd11b9f7c47d6a4487a2d5'><b>Understanding surfaces:</b></h3>
+
+<p id='temp:C:DRa73de0147af4c407d994444362' class='line'>Let’s explore a few more ways to manipulate the molecule. </p>
+
+<div data-section-style='7' class="" style=""><ul id='temp:C:DRa63252daa0e7f475f821f2b27f'><li id='temp:C:DRa4a04dfd3395f436298844ea1d' class='' style='' value='1'><span id='temp:C:DRa4a04dfd3395f436298844ea1d'>Choose <b>Spin → </b><b>On<b> </b></b>to cause the molecule to rotate and <b>Spin → </b><b>Off<b> </b></b>to stop it. Now try <b>Surfaces → </b><b>Dot Surface</b>. Next <b>Surfaces → </b><b>Van der Waals Surface</b>. Both of these show the outer surface of the protein obtained when all the atoms are solid spheres with radii equal to the van der Waals radii. </span>
+
+<br/></li><li id='temp:C:DRaa9040f473bee4d6db471b68c5' class='' style=''><span id='temp:C:DRaa9040f473bee4d6db471b68c5'>Next try <b>Surfaces → </b><b>Make Opaque</b>. To return to the original view, choose <b>Surfaces → </b><b>Off</b>.</span>
+
+<br/></li></ul></div><p id='temp:C:DRab49ad166dfe949aaa601603c5' class='line'>​</p>
+
+<p id='temp:C:DRa7d437fb74ef147a3b36167161' class='line align-center'><b><span style="color:#3d87f5" textcolor="#3d87f5">ANSWER GRADESCOPE QUESTION #2</span></b></p>
+
+<p id='temp:C:DRa01aba8d99222403e9d9fcec5c' class='line'>​</p>
+
+<h3 id='temp:C:DRa82432dd6f3ca4eaea1be23302'><b>USING THE SCRIPT CONSOLE:</b></h3>
+
+<p id='temp:C:DRae9153a2acab947e9a268b936c' class='line'>Another way to manipulate the molecule is through the Script Console. Select <b>Open a console window</b> at the top of the screen. </p>
+
+<p id='temp:C:DRa4247bf1fc10d4bf199eb5ea1f' class='line'>​</p>
+
+<div style="display: flex" data-quip-columns="2"><div style="flex: 3 3 0"><div data-section-style='11' style='max-width:100%' class=''><img src='https://quip.com/blob/DRaAAA9z3Mb/Q3PPOKZIg4aNiGOnyMIDLQ?a=BzWH5oP8vOA7ijx9CUVviwa9LaZTWTz9fxbgYBHADswa' id='temp:C:DRab3845564f2ea485d9c6ed1b6f' alt="Screenshot 2025-01-23 at 3.09.46 PM.png"></img></div><p id='temp:C:DRaa7aacd836edc4840ae0374498' class='line'>​</p>
+
+</div><div style="flex: 3 3 0"><p id='temp:C:DRafa671d284e094300a00a61fe3' class='line'>​</p>
+
+</div></div><p id='temp:C:DRae7f7669a2def44c1941f06aae' class='line'>We can type commands into this window using a simple language that is easy to learn. Throughout this exercise we will do most of our manipulations using the Script Console. At first it may seem as if there is a lot to learn, but most users find that for most manipulations of the molecules, it is easier and faster to use Script commands than to use either the main menu or the popup menus. </p>
+
+<div data-section-style='6' class="" style=""><ul id='temp:C:DRa45c8b3698b0a4e72aecc6d501'><li id='temp:C:DRa7d332a6676cc4204bf7b1e5e7' class='' style='' value='1'><span id='temp:C:DRa7d332a6676cc4204bf7b1e5e7'>Begin by changing the representatinon to spacefill by typing the word <b>spacefill</b> in the console. Select <b>run. </b></span>
+
+<br/></li></ul></div><div style="display: flex" data-quip-columns="2"><div style="flex: 4 4 0"><div data-section-style='11' style='max-width:100%' class=''><img src='https://quip.com/blob/DRaAAA9z3Mb/gkVTGkxlJ_ZnGKlkBxptTg?a=kssRMSVAHzDzh6o7aKx7sOn8ShWvbPGkpXzOgnEPec4a' id='temp:C:DRa16575c6272ba49fea389da7dd' alt="image.png"></img></div></div><div style="flex: 2 2 0"><p id='temp:C:DRa5cea5519ae7c47ad8288acc68' class='line'>​</p>
+
+</div></div><div data-section-style='6' class="list-numbering-restart-at" style="--indent0: 2"><ul id='temp:C:DRa3329bb1a027d4ecab1a4d79a8'><li id='temp:C:DRa4e9d3b614e1b4107a1d1b9ed5' class='' style='' value='1'><span id='temp:C:DRa4e9d3b614e1b4107a1d1b9ed5'>To return to the original display, press the <b>reload </b>button. </span>
+
+<br/></li><li id='temp:C:DRad329cba71c7b4c82861bf09a6' class='' style=''><span id='temp:C:DRad329cba71c7b4c82861bf09a6'>Let's start over with the molecule in <b>Style → </b><b>Scheme → </b><b>Ball and Stick.<b> </b></b>Now type <b>ribbon</b>. To see just the ribbon and not the balls and sticks, type <b>ribbon only</b>. For a narrower ribbon type <b>ribbon 200</b>.</span>
+
+<br/></li><li id='temp:C:DRa4a015ab1c9e74e2aa46f632ff' class='' style=''><span id='temp:C:DRa4a015ab1c9e74e2aa46f632ff'>Now type <b>ribbon off<b> </b></b>and then <b>backbone<b> </b></b>(or just type <b>backbone only</b>). The backbone trace shows straight lines connecting the alpha carbon atoms. Type <b>backbone 100</b>. Rotate the molecule so that you are looking down the helix axis, which is a line running lengthwise down the center of the helix. You should see that there are between three and four amino acid residues per turn of the helix.</span>
+
+<br/></li></ul></div><p id='temp:C:DRaa514aec8f92c4b3993513179d' class='line'>​</p>
+
+<p id='temp:C:DRa45ef07fbd6ca428eaab578427' class='line align-center'><b><span style="color:#3d87f5" textcolor="#3d87f5">ANSWER GRADESCOPE QUESTION #3.1</span></b></p>
+
+<p id='temp:C:DRa0e438f48505644b4bbd8a3313' class='line'>​</p>
+
+<p id='temp:C:DRa8cbc56fe833949fab5ec88b04' class='line'>​</p>
+
+<div data-section-style='6' class="list-numbering-restart-at" style="--indent0: 5"><ul id='temp:C:DRa7225ce686b084b81976ee6a04'><li id='temp:C:DRa20f1c3d5d492481d8e619afda' class='' style='' value='1'><span id='temp:C:DRa20f1c3d5d492481d8e619afda'>Now use the drop-down menu to return the molecule to <b>Style → </b><b>Scheme → </b><b>Ball and Stick.<b> </b></b>If you are still looking down the helix axis, you can now see the side chains projecting outward from the helical backbone.</span>
+
+<br/></li><li id='temp:C:DRaa0843d14d29e46eea5c5f157a' class='parent' style=''><span id='temp:C:DRaa0843d14d29e46eea5c5f157a'>We can also use the Script Console to control the colors of the atoms and bonds. </span>
+
+<br/></li><ul><li id='temp:C:DRa5a5f712609264429abbb2ab5f' class='parent' style=''><span id='temp:C:DRa5a5f712609264429abbb2ab5f'>Type the following and hit return after each line:</span>
+
+<br/></li><ul><li id='temp:C:DRad8a6f7f1270d43dea6ce3d53b' class='' style=''><span id='temp:C:DRad8a6f7f1270d43dea6ce3d53b'><b>select hydrophobic</b></span>
+
+<br/></li><li id='temp:C:DRa64167195d0284883b5b31812a' class='' style=''><span id='temp:C:DRa64167195d0284883b5b31812a'><b>color green </b></span>
+
+<br/></li><li id='temp:C:DRab79a3a58b8e74aa99ab69b1cb' class='' style=''><span id='temp:C:DRab79a3a58b8e74aa99ab69b1cb'><b>select positive </b></span>
+
+<br/></li><li id='temp:C:DRa56ffe6fe6ed14107b24c0aa92' class='' style=''><span id='temp:C:DRa56ffe6fe6ed14107b24c0aa92'><b>color yellow </b></span>
+
+<br/></li><li id='temp:C:DRa1c2181d5dfff43b58ce1a0f23' class='' style=''><span id='temp:C:DRa1c2181d5dfff43b58ce1a0f23'><b>select negative </b></span>
+
+<br/></li><li id='temp:C:DRad9664fda640b47b2af3907534' class='' style=''><span id='temp:C:DRad9664fda640b47b2af3907534'><b>color magenta</b></span>
+
+<br/></li></ul><li id='temp:C:DRa0a527cbd6c3e48ac998923648' class='' style=''><span id='temp:C:DRa0a527cbd6c3e48ac998923648'>You will now be able to see the relative locations of the different types of amino acid residues in the molecule. </span>
+
+<br/></li></ul></ul></div><p id='temp:C:DRaf07d4e7065bc445685800652d' class='line'>​</p>
+
+<p id='temp:C:DRae8e8a1477807449eb0dab8a32' class='line align-center'><b><span style="color:#3d87f5" textcolor="#3d87f5">ANSWER GRADESCOPE QUESTION #3.2</span></b></p>
+
+<p id='temp:C:DRaab5328b06c2441479cb79c60b' class='line'>​</p>
+
+<p id='temp:C:DRa6330dacf722846b1815528922' class='line'>​</p>
+
+<h3 id='temp:C:DRac4819358712a441c8b983452a'>Focusing on amino acid side chains</h3>
+
+<p id='temp:C:DRa4b74b8515ea443f1b41d02c9c' class='line'>Let's focus just on the chemical nature of the sidechains. </p>
+
+<p id='temp:C:DRa02457e49cf3040d39c5b8ed9d' class='line'>​</p>
+
+<div data-section-style='6' class="" style=""><ul id='temp:C:DRa9c52a2484ef44c61ad9abb32b'><li id='temp:C:DRa226eb37838f4494a9a2dd4301' class='' style='' value='1'><span id='temp:C:DRa226eb37838f4494a9a2dd4301'>Type <b>show info</b>. The script console displays the name of the molecule, along with information about its sequence, chain nomenclature, size, and secondary structure.</span>
+
+<br/></li><li id='temp:C:DRac9bfbaff7baf489280f79dc8b' class='' style=''><span id='temp:C:DRac9bfbaff7baf489280f79dc8b'>Click on an atom. A message appears in the Jmol script console which gives the type of amino acid residue followed by the residue number. Seen an example below:</span>
+
+<br/></li></ul></div><div style="display: flex" data-quip-columns="2"><div style="flex: 4 4 0"><div data-section-style='11' style='max-width:100%' class=''><img src='https://quip.com/blob/DRaAAA9z3Mb/lKdylqOmr-fY38-lK3rkhA?a=qs6YppmAlGTHU0Rh4apkKzH50GeQZowb8UbqZgUwFmka' id='temp:C:DRad06bd634a86646df8f14b67a2' alt="Screenshot 2025-01-23 at 3.19.02 PM.png"></img></div></div><div style="flex: 2 2 0"><p id='temp:C:DRad8b88b03e0a1402da5b3f451c' class='line'>​</p>
+
+</div></div><p id='temp:C:DRa3f4b2dafbcc84b8a8fcd10fee' class='line'>Here, we see the following:</p>
+
+<p id='temp:C:DRad26304484b2a468f8c463cea3' class='line'>[LEU] - three letter abbreviation for the amino acid</p>
+
+<p id='temp:C:DRa50a9b05c381f4ef1845671fb0' class='line'>2 - the amino acid residue number</p>
+
+<p id='temp:C:DRa6cdafe1d61c7456690fc387af' class='line'>A - the chain letter</p>
+
+<p id='temp:C:DRa3a130326451f4b4bafd3bf0bb' class='line'>CD2 - the atom type</p>
+
+<p id='temp:C:DRa86ceab54252c429b8ab34502d' class='line'>#20 - the atom number</p>
+
+<p id='temp:C:DRa1a2c5529aa6845389421afc60' class='line'>27.350 34.963 16.399 - the X, Y, Z coordinates of the atom</p>
+
+<div data-section-style='6' class="list-numbering-restart-at" style="--indent0: 3"><ul id='temp:C:DRaac1bb00954634f7187520f32a'><li id='temp:C:DRab1c0c7edd55d4893af6c4de09' class='' style='' value='1'><span id='temp:C:DRab1c0c7edd55d4893af6c4de09'>Rotate the peptide and click to identify which amino acid is at residue 8. Type <b>show sequence</b> to confirm if your answer was correct. <br></span>
+
+<br/></li></ul></div><p id='temp:C:DRaf9d6f7e350d54191a8e3a0c9b' class='line'>​</p>
+
+<p id='temp:C:DRa81644a81d1404bddaf7db2dde' class='line align-center'><b><span style="color:#3d87f5" textcolor="#3d87f5">ANSWER GRADESCOPE QUESTION #4</span></b></p>
+
+<p id='temp:C:DRa3fd3fda5f3ed4223b758df683' class='line align-center'>​</p>
+
+<div data-section-style='6' class="list-numbering-restart-at" style="--indent0: 4"><ul id='temp:C:DRab543988f2f6e4dc49daadf2e7'><li id='temp:C:DRaadfd8a3b28aa45b0a8d9ff474' class='' style='' value='1'><span id='temp:C:DRaadfd8a3b28aa45b0a8d9ff474'>What do you observe about the distribution of the various types of side chains? </span>
+
+<br/></li><li id='temp:C:DRa327a891ca1b043969720f82b7' class='parent' style=''><span id='temp:C:DRa327a891ca1b043969720f82b7'>Would you expect this peptide to self-assemble or organize into a higher order structure in an aqueous buffer? Briefly explain.</span>
+
+<br/></li><ul><li id='temp:C:DRa6206247bda4d4bacb6cbe5959' class='parent' style=''><span id='temp:C:DRa6206247bda4d4bacb6cbe5959'>To answer the above two questions...</span>
+
+<br/></li><ul><li id='temp:C:DRaad4615a073c74c828f33258e9' class='' style=''><span id='temp:C:DRaad4615a073c74c828f33258e9'>Type Select All into the console window. </span>
+
+<br/></li><li id='temp:C:DRab7fb92e12698416689b0da080' class='' style=''><span id='temp:C:DRab7fb92e12698416689b0da080'>Examine the molecule in the <b>wireframe 100</b> display. </span>
+
+<br/></li><li id='temp:C:DRa47d271f101c44849b31d8fdbe' class='' style=''><span id='temp:C:DRa47d271f101c44849b31d8fdbe'>Then go to the spacefill display by typing <b>spacefill</b>. </span>
+
+<br/></li><li id='temp:C:DRa427e9207af7240ccbc8a11435' class='' style=''><span id='temp:C:DRa427e9207af7240ccbc8a11435'>To return, either type <b>spacefill off<b> </b></b>or click on the <b>Undo </b>button. </span>
+
+<br/></li><li id='temp:C:DRa8193ac74278b484f99ad2a017' class='' style=''><span id='temp:C:DRa8193ac74278b484f99ad2a017'>In both display modes, examine the molecule in both side and end views. </span>
+
+<br/></li><li id='temp:C:DRa08fa93bc13ae47d3bd1af66c4' class='' style=''><span id='temp:C:DRa08fa93bc13ae47d3bd1af66c4'>How would this helix be oriented if it were on the surface of a globular protein?</span>
+
+<br/></li></ul></ul></ul></div><p id='temp:C:DRad4544c1c70fd4fac8aabf1687' class='line'>​</p>
+
+<p id='temp:C:DRad41cf64b1d9b43868c58eb3ac' class='line'>​</p>
+
+<p id='temp:C:DRaf7d9e62ce2854a549c5ae703a' class='line align-center'><b><span style="color:#3d87f5" textcolor="#3d87f5">ANSWER GRADESCOPE QUESTION #5</span></b></p>
+
+<p id='temp:C:DRa1db5cfd88a9c4762adb219cef' class='line'>​</p>
+
+<h3 id='temp:C:DRa9233575a08cc4d6caa60dca4d'>IMMUNOGLOBULIN BINDING PROTEIN (1PGB):</h3>
+
+<div data-section-style='6' class="" style=""><ul id='temp:C:DRa87ca2619812f4e94a1bca14fb'><li id='temp:C:DRaee37fffc6b2c4523a5c27971f' class='' style='' value='1'><span id='temp:C:DRaee37fffc6b2c4523a5c27971f'>Load the immunoglobulin binding protein (PDB code = 1PGB). </span>
+
+<br/></li><li id='temp:C:DRa84b673b8af51437cac2a1ae77' class='' style=''><span id='temp:C:DRa84b673b8af51437cac2a1ae77'>There are also small red spheres that represent the oxygen atoms of water molecules that are part of the crystal structure. To make them disappear, type <b>delete water</b>. The water molecules are removed from the working PDB file and cannot be restored without reopening the original file in a new Jmol session.<br><br>Alternatively you can type <b>restrict not water</b>. (A "restrict" command causes everything not selected to disappear from the display, but the selected atoms can be restored later.)<br><br>The instructions for the exercises in this manual will assume that you have removed the water molecules with a <b>delete<b> </b></b>command.<br><br>Type the command <b>show structure<b> </b></b>and see what information is displayed.</span>
+
+<br/></li></ul></div><p id='temp:C:DRa3f9ba860af894e2ca15ea5a96' class='line'><span style="color:#ff3633" textcolor="#ff3633">View <b>Style → Scheme → Cartoon</b></span></p>
+
+<div data-section-style='6' class="" style=""><ul id='temp:C:DRa0c20cf39488045e2b63c47eab'><li id='temp:C:DRa23e1c3daa7d44368bc0eb085d' class='' style='' value='1'><span id='temp:C:DRa23e1c3daa7d44368bc0eb085d'>Rotate the molecule to get a sense of the relative orientations of the helix and beta sheet. Orient the molecule so that the helix axis is pointing straight at you. Notice that the beta sheet is curved so that it has a convex surface and a concave.</span>
+
+<br/></li></ul></div><div style="display: flex" data-quip-columns="3"><div style="flex: 1 1 0"><p id='temp:C:DRaddf49dcd47f54f24bb3e7ce4b' class='line'>​</p>
+
+</div><div style="flex: 4 4 0"><div data-section-style='11' style='max-width:100%' class=''><img src='https://quip.com/blob/DRaAAA9z3Mb/D4fCyzTaqfMrFYswNM3xPw?a=kzD7L2UOaXhGOz23Xtxlsft5Q0ju6aVFIMbYROykuI4a' id='temp:C:DRa89445ac6976644299cdcc9a1c' alt="JMOL_Exercise_1.jpg"></img></div></div><div style="flex: 1 1 0"><p id='temp:C:DRa16ab132191a34b24bba6e386c' class='line'>​</p>
+
+</div></div><p id='temp:C:DRa9024059b42744476b820f2b85' class='line'>​</p>
+
+<p id='temp:C:DRac60ebbe7116c4871886fd2c17' class='line align-center'><b><span style="color:#3d87f5" textcolor="#3d87f5">ANSWER GRADESCOPE QUESTION #6</span></b></p>
+
+<p id='temp:C:DRae0939ba2f61d46f8bb074fb5e' class='line'>​</p>
+
+<p id='temp:C:DRae0c371a46f08481ca8a193ec4' class='line'>​</p>
+
+<div data-section-style='6' class="list-numbering-restart-at" style="--indent0: 4"><ul id='temp:C:DRaa33411b636404b1c9613d041d'><li id='temp:C:DRafb6afbf5d5a14b839e4535f02' class='' style='' value='1'><span id='temp:C:DRafb6afbf5d5a14b839e4535f02'>Put the molecule into backbone display, in which the polypeptide is represented as a series of lines connecting the alpha-carbon atoms. To do this type <b>backbone 100<b> </b></b>and then <b>cartoon off<b> </b></b>(or <b>backbone only; backbone 100</b>). <br><br>Click on the two ends of the protein to identify the N- and C-termini. Another way to do this is by the command <b>color group</b>. In this scheme the colors change from cooler to warmer (blue to red) as we go from the N-terminus to the C-terminus. <br><br>Restore the molecule to <b>color structure<b> </b></b>before proceeding.<br><br>Now start at the N-terminus of the molecule and trace the course of the polypeptide backbone, rotating the molecule as necessary to see where you are going.</span>
+
+<br/></li></ul></div><p id='temp:C:DRa7b2cf948e18c4db486278162f' class='line'>​</p>
+
+<p id='temp:C:DRa9777670d3b484b05a8c3cb959' class='line'>​</p>
+
+<p id='temp:C:DRac2ff59df736e409a8dab83d1c' class='line align-center'><b><span style="color:#3d87f5" textcolor="#3d87f5">ANSWER GRADESCOPE QUESTION #7</span></b></p>
+
+<p id='temp:C:DRa433a6d97343b42f8becb4c5bd' class='line'>​</p>
+
+<p id='temp:C:DRa790f79f92b454802bb9469508' class='line'>​</p>
+
+<p id='temp:C:DRad599ed2fd4984282be2838de8' class='line'>​</p>
+
+<div data-section-style='6' class="list-numbering-restart-at" style="--indent0: 5"><ul id='temp:C:DRac9865090a82b48d48773c9214'><li id='temp:C:DRa3c951bb972c44ab6880b89cf9' class='' style='' value='1'><span id='temp:C:DRa3c951bb972c44ab6880b89cf9'>Beta sheets can be either parallel (with strands running from their N- termini to their C-termini in the same direction) or antiparallel (with strands running in opposite directions). Examine each pair of adjacent strands in the beta sheet (there will be three pairs). For each pair of strands, indicate whether they are parallel or antiparallel.</span>
+
+<br/></li></ul></div><p id='temp:C:DRa7fd4e609edea48919d459c1f9' class='line'>​</p>
+
+<p id='temp:C:DRa11ab54bcc1d549539b1a637ee' class='line'>​</p>
+
+<p id='temp:C:DRaa004c6eebac14b69b68a1dd50' class='line align-center'><b><span style="color:#3d87f5" textcolor="#3d87f5">ANSWER GRADESCOPE QUESTION #8</span></b></p>
+
+<p id='temp:C:DRab22ee004c1d2460da324f17ef' class='line'>​</p>
+
+<p id='temp:C:DRa330f4d1d17b049bcb05bbf87e' class='line'>​</p>
+
+<p id='temp:C:DRab1de44f05c5a48808fa1aacce' class='line'>​</p>
+
+<h3 id='temp:C:DRa5a1567ba8cf648f9b67985df2'>Understanding hydrogen bonds</h3>
+
+<div data-section-style='6' class="" style=""><ul id='temp:C:DRa1b6a9155c0744a6dbe3a02fa6'><li id='temp:C:DRa1b3758cbb7374c50af1fca66d' class='' style='' value='1'><span id='temp:C:DRa1b3758cbb7374c50af1fca66d'>To see the hydrogen bonds (H-bonds), type <b>hbonds calculate</b>. This command directs the program to identify each pair of NH hydrogens and CO oxygens of the backbone (for the currently selected atoms) that are close enough to allow H-bond formation. <br><br>The H-bonds involving amino acid residues from the sheet will appear as dash lines. But since the H-bonds connect amide nitrogens to carbonyl oxygens but are themselves not part of the backbone, they seem to be floating in space. To fix this type <b>set hbonds backbone</b>. <br><br>You can make the H-bonds thicker by typing <b>hbonds 20</b>. If you want to make them a different color, type <b>color hbonds green</b>. They’re a little hard to see against the background, so type <b>background white</b>. (If you're in a playful mood, try <b>background magenta</b>.) Notice how the H-bonds run perpendicular to the strands of the beta sheet and lie in the plane of the sheet, while the H-bonds in the helix are parallel to the helix axis.</span>
+
+<br/></li></ul></div><p id='temp:C:DRaefb0fe39e5ef4f8da418cd329' class='line'>​</p>
+
+<p id='temp:C:DRabf4774f503b8472bb21205d31' class='line align-center'><b><span style="color:#3d87f5" textcolor="#3d87f5">ANSWER GRADESCOPE QUESTION #9</span></b></p>
+
+<p id='temp:C:DRa92f0c697540d4a40b7761ebcd' class='line'>​</p>
+
+<p id='temp:C:DRa7cb2bf8d0d5c456fb53427c72' class='line'>​</p>
+
+<hr style='width:100%'><h2 id='temp:C:DRa571f6b3b739c4c7ebda22f550'>EXERCISE 2: LYSOZYME, A GLOBULAR PROTEIN WITH DISULFIDE BONDS</h2>
+
+<p id='temp:C:DRab19719e1305d441fa65d21840' class='line'>​</p>
+
+<p id='temp:C:DRad9a59ed3e3f54179bd0d89aa4' class='line'>Lysozyme is an enzyme that cleaves the polysaccharides present in the peptidoglycan of bacterial cell walls. The structure of lysozyme, first published in 1965, is of great historical interest – it was the first structure of a protein containing a beta-pleated sheet and also the first structure of an enzyme, which gave biochemists their first direct glimpse of an active site. Like many other extracellular proteins, lysozyme's structure is stabilized by <b>disulfide bonds</b>.</p>
+
+<p id='temp:C:DRaa42d54de5ac846e0b638f86f1' class='line'>​</p>
+
+<h3 id='temp:C:DRa5caaf143c5a541e1a566a3746'><u>LYSOZYME: ITS ACTIVE SITE CLEFT AND DISULFIDE BONDS</u></h3>
+
+<div data-section-style='6' class="" style=""><ul id='temp:C:DRa6e8832311cda4e32b57b1889f'><li id='temp:C:DRa26d441aa020148838a7c3d5f5' class='' style='' value='1'><span id='temp:C:DRa26d441aa020148838a7c3d5f5'>Load structure with the PDB code 2LYZ </span>
+
+<br/></li></ul></div><p id='temp:C:DRab85de1c56a2d4c8e8abb83313' class='line'>​</p>
+
+<p id='temp:C:DRa8d7356b16a104208bb9944fad' class='line align-center'><b><span style="color:#3d87f5" textcolor="#3d87f5">ANSWER GRADESCOPE QUESTION #10</span></b></p>
+
+<p id='temp:C:DRacf344e35ac6645e2ade765224' class='line align-center'>​</p>
+
+<p id='temp:C:DRa455409b272a64ea9a6461805e' class='line align-center'>​</p>
+
+<div data-section-style='6' class="list-numbering-restart-at" style="--indent0: 2"><ul id='temp:C:DRa4469d21f76e74d5299d57f7f1'><li id='temp:C:DRa5cb5227dc19f4a5abda99ea53' class='' style='' value='1'><span id='temp:C:DRa5cb5227dc19f4a5abda99ea53'>Type <b>delete water<b> </b></b>to get rid of the water molecules. Notice the structure color scheme. The beta sheet is colored yellow and the alpha helices are magenta. There is also a short helix colored a shade of purple. This is a 3<sub>10</sub> helix, which we will learn more about below.</span>
+
+<br/></li><li id='temp:C:DRa3c8311bb557044c194ebd67a5' class='' style=''><span id='temp:C:DRa3c8311bb557044c194ebd67a5'>Set the <b>Style Scheme<b> </b></b>to <b>CPK Spacefill</b>. Zoom in until the molecule fills the screen. Lysozyme is an enzyme that cleaves bacterial cell wall polysaccharides. If you rotate the molecule to the proper orientation, you can see the cleft where the polysaccharide binds -- this is the active site of the enzyme. The active site cleft of lysozyme can bind a hexasaccharide, and the inhibitor tri-NAG (a trisaccharide of N-acetylglucosamine residues) binds to the first three of the six monosaccharide binding pockets.</span>
+
+<br/></li></ul></div><div style="display: flex" data-quip-columns="3"><div style="flex: 1 1 0"><p id='temp:C:DRab8695cfac63b413da340d071b' class='line'>​</p>
+
+</div><div style="flex: 4 4 0"><div data-section-style='11' style='max-width:100%' class=''><img src='https://quip.com/blob/DRaAAA9z3Mb/c5qS7AcwlJYLa8u0xqZ27g?a=dv3FxKRLOLbHIYoO03H1awd5oK6elZfaduGVgDScbSUa' id='temp:C:DRa3d8e6e766f58405694194701f' alt="Cleft.jpg"></img></div></div><div style="flex: 1 1 0"><p id='temp:C:DRa92e1667f58bb4fb19843ba016' class='line'>​</p>
+
+</div></div><div data-section-style='6' class="list-numbering-restart-at" style="--indent0: 4"><ul id='temp:C:DRa943abdc5405b4160b01ad8963'><li id='temp:C:DRa918ad3d7899a4033aec5bd1fd' class='' style='' value='1'><span id='temp:C:DRa918ad3d7899a4033aec5bd1fd'>Now reset the <b>Style Scheme </b>to <b>wireframe</b>. Make sure that the background is black. You should be able to see the disulfide bonds -- yellow lines connecting yellow spheres (yellow is the CPK color for sulfur). To make the SS bonds thicker type <b>ssbonds 60</b>. To see things more clearly display the molecule in the backbone mode (<b>backbone only</b>). To make the backbone thicker, type <b>backbone 80</b>. Typing <b>backbone only </b>made the disulfide bonds disappear; restore them by typing <b>ssbonds on; ssbonds 60</b>.<br><br>The disulfide bonds seem to be floating in space. To correct this, type <b>set ssbonds backbone</b>. (This command draws the SS bonds connecting the alpha carbons of the amino acid residues instead of the sulfur atoms, which are not visible in the Backbone display. The alternative is <b>set ssbonds sidechain</b>.) <br><br>If the disulfide bonds are gray, you can make them yellow by typing <b>color ssbonds yellow</b>.</span>
+
+<br/></li></ul></div><p id='temp:C:DRa8b5a9481f0654edf8cab305c4' class='line'>​</p>
+
+<p id='temp:C:DRabe12d97b95cd4f328892aacf9' class='line align-center'><b><span style="color:#3d87f5" textcolor="#3d87f5">ANSWER GRADESCOPE QUESTION #11</span></b></p>
+
+<p id='temp:C:DRa526fb13b9f74424c90ebb3a39' class='line align-center'>​</p>
+
+<p id='temp:C:DRaa9340f0253804d6ba7e88abb3' class='line'>​</p>
+
+<p id='temp:C:DRafbf2c6f1f3ad42d988896a64f' class='line align-center'>​</p>
+
+<p id='temp:C:DRac0a78a34d45240c9a9abcccc0' class='line align-center'>​</p>
+
+<h3 id='temp:C:DRaaa5ef3281566490596e33b62c'><u>HYDROPHOBIC INTERACTIONS IN LYSOZYME</u></h3>
+
+<div data-section-style='6' class="" style=""><ul id='temp:C:DRac8bed018537046e38dde93a9f'><li id='temp:C:DRad2cc38eae42340e8a9b305106' class='' style='' value='1'><span id='temp:C:DRad2cc38eae42340e8a9b305106'>Go back to the <b>CPK<b> </b></b>color scheme (N blue, O red, C gray, S yellow) by typing <b>color cpk</b>. Type <b>select hydrophobic; color green; select polar; color yellow.<b> </b></b>Notice the relative location of the polar and nonpolar amino acid residues. To make this even more obvious, type <b>wireframe only; wireframe 100</b>. <br><br>Since only the polar amino acids are selected (Jmol remembers the last item selected), they will change to wireframe display, while the other amino acids will remain in the Spacefill representation.</span>
+
+<br/></li></ul></div><p id='temp:C:DRac532610a34ce44e689c92ffa3' class='line'>​</p>
+
+<p id='temp:C:DRaee815705e08a428a9bc4879b0' class='line align-center'><b><span style="color:#3d87f5" textcolor="#3d87f5">ANSWER GRADESCOPE QUESTION #12.1</span></b></p>
+
+<p id='temp:C:DRa18b55474598e4ad08d35f5377' class='line'><br></p>
+
+<div data-section-style='6' class="list-numbering-restart-at" style="--indent0: 2"><ul id='temp:C:DRad1e694b33296498bb4729d099'><li id='temp:C:DRa742f94ddb8244a16bc01dd466' class='' style='' value='1'><span id='temp:C:DRa742f94ddb8244a16bc01dd466'>Visualizing the INSIDE of proteins is important, especially for proteins with active sites. This is accomplished using the <b>slab</b> function which shows a cross-section.<br><br>First, restore the spacefill display (<b>select protein; spacefill only</b>). Another way to visualize this is to use the <b>slab </b>command. Type <b>slab on; slab 50</b>. This allows you to see a slice through the molecule 50% of the way through it. (Note: Typing <b>slab 80 </b>will change the display so that the slice is 80% of the way (from back to front) through the molecule rather than the default value of 50%. <br><br>You can also gradually change the depth of the slab -- hold down the Control and Shift keys and move the mouse vertically, as shown in the GIF below.</span>
+
+<br/></li></ul></div><p id='temp:C:DRa0e71ffcb05b3412cbfc673f54' class='line'>​</p>
+
+<div style="display: flex" data-quip-columns="3"><div style="flex: 1 1 0"><p id='temp:C:DRa2a003d2ef948411b801b251af' class='line'>​</p>
+
+</div><div style="flex: 4 4 0"><div data-section-style='11' style='max-width:100%' class=''><img src='https://quip.com/blob/DRaAAA9z3Mb/mD5zUewNdFl6JjwNdvEWeQ?a=isIgxq2KaAi705hKC7uBFuLg81YwJdoCXucMN6iXuiQa' id='temp:C:DRa2d4f9d0c79e941e4b2699dc9d' alt="Large GIF (778x654).gif"></img></div></div><div style="flex: 1 1 0"><p id='temp:C:DRac06e36d3e0fa4c39bb1106617' class='line'>​</p>
+
+</div></div><p id='temp:C:DRa6a594757caee47678123ed9e4' class='line'>​</p>
+
+<div data-section-style='6' class="list-numbering-restart-at" style="--indent0: 3"><ul id='temp:C:DRa9979f647f6d84361a1d5a9b68'><li id='temp:C:DRa4115ce675d024896a3495f77a' class='' style='' value='1'><span id='temp:C:DRa4115ce675d024896a3495f77a'>To exit the slab function, type <b>slab off</b>. </span>
+
+<br/></li></ul></div><p id='temp:C:DRa83062796397a429e83e456c3a' class='line'>​</p>
+
+<p id='temp:C:DRadbbc334795114f348e081c7d7' class='line align-center'><b><span style="color:#3d87f5" textcolor="#3d87f5">ANSWER GRADESCOPE QUESTION #12.2</span></b></p>
+
+<p id='temp:C:DRaf31c35eefe5a4ebda9260729e' class='line'>​</p>
+
+<h3 id='temp:C:DRad31d0511b9024cf397178898d'><u>BETA SHEETS</u></h3>
+
+<div data-section-style='6' class="" style=""><ul id='temp:C:DRa20db806ee45f416393bc63558'><li id='temp:C:DRaeebe30729e704f1d847c6dcd0' class='' style='' value='1'><span id='temp:C:DRaeebe30729e704f1d847c6dcd0'>Type <b>select protein; wireframe only; color cpk; set ssbonds sidechain</b>. </span>
+
+<br/></li><li id='temp:C:DRa57f3bbdb3a364684a2e0108da' class='' style=''><span id='temp:C:DRa57f3bbdb3a364684a2e0108da'>Now type <b>select sheet; cartoon; wireframe 50</b>. You will see a three-stranded b-sheet of lysozyme lining the surface of the active cleft, along with a short two-stranded beta sheet on the surface of the protein away from the cleft. Rotate the molecule so that you can clearrely see the three strands of polypeptide chain in the principal beta sheet. To make this easier, look at the beta sheet by itself by typing <b>restrict sheet</b>.</span>
+
+<br/></li><li id='temp:C:DRaf542b21a1720408bacd127346' class='' style=''><span id='temp:C:DRaf542b21a1720408bacd127346'>To see the hydrogen bonds, type <b>hbonds calculate<b> </b></b>and <b>background white</b>. To make the bonds thicker, type <b>hbonds 40</b>. Type <b>cartoon off</b>. Then try <b>color hbonds orange</b>. Zoom in on the beta sheet and center it on your screen <br></span>
+
+<br/></li></ul></div><p id='temp:C:DRa3091ec191234411591fbbd689' class='line align-center'><b><span style="color:#3d87f5" textcolor="#3d87f5">ANSWER GRADESCOPE QUESTION #13</span></b></p>
+
+<p id='temp:C:DRaf4ead799b357459cbb1128fb2' class='line'>​</p>
+
+<p id='temp:C:DRaaa1d0a3265d0447b8bc61e6a5' class='line'>​</p>
+
+<h3 id='temp:C:DRacbac22f301e64b828aa6edf57'><u>ALPHA HELICES</u></h3>
+
+<div data-section-style='6' class="" style=""><ul id='temp:C:DRae0cf69ffe9fe40448d9620a0d'><li id='temp:C:DRad69bf3238f47444aaaacb16fe' class='parent' style='' value='1'><span id='temp:C:DRad69bf3238f47444aaaacb16fe'>Type <b>select 5-14; cartoon; wireframe 100</b>. You will see an image of an a-helix sitting on the surface of the protein. Perform the following actions (you will need to apply the skills you have learned so far): <i>Hint the alpha helix is residues 5-14 which is selected typing the command “<b>select 5-14</b>”</i></span>
+
+<br/></li><ul><li id='temp:C:DRab70daa7b44554b26a344d6a98' class='' style=''><span id='temp:C:DRab70daa7b44554b26a344d6a98'>Turn on the H-bonds as you did for the beta sheet, <span bgcolor="#f2ef90" style="background-color:#f2ef90">but choose a different color for them</span>. </span>
+
+<br/></li><li id='temp:C:DRa00f656962be044018f15a7ff8' class='' style=''><span id='temp:C:DRa00f656962be044018f15a7ff8'>Turn the cartoon display off for the alpha helix</span>
+
+<br/></li><li id='temp:C:DRabc1ebb4ecb0a457292421825a' class='' style=''><span id='temp:C:DRabc1ebb4ecb0a457292421825a'>Display the alpha helix as a wireframe. </span>
+
+<br/></li></ul></ul></div><p id='temp:C:DRa29543a5dc21c4d9aa3cc7080b' class='line'>​</p>
+
+<p id='temp:C:DRa629b9466225f47519d29772f7' class='line align-center'>​</p>
+
+<p id='temp:C:DRa2b89215311964deab865852a0' class='line align-center'><b><span style="color:#3d87f5" textcolor="#3d87f5">ANSWER GRADESCOPE QUESTION #14</span></b></p>
+
+<p id='temp:C:DRa4cd1e67519a24dab80472ef11' class='line'>​</p>
+
+<p id='temp:C:DRabdb2668c0ae34456b0e713a16' class='line'>​</p>
+
+<p id='temp:C:DRa3922a8a521d94c72bda444d03' class='line'>​</p>
+
+<h2 id='temp:C:DRaff6bd260f89d48498538b75bf'><b>Post-lab Checklist</b></h2>
+
+<p id='temp:C:DRa30ade3d4e9d747d3a9bca9096' class='line'>Each student should complete his/her/their work in <b>Gradescope</b>. <br><br>While students may work collaboratively, students are responsible for uploading <b>unique</b> screenshots (in .jpeg format) where requested. </p>
+
+<p id='temp:C:DRa1a341511db804e6b98388ed19' class='line'>​</p>
+
+<p id='temp:C:DRa44529a06b19549b6b111c6e8c' class='line'><b>Answer all questions before Lab 2</b></p>
+
+<p id='temp:C:DRaa52ae484656b4520a3818dc06' class='line'>​</p>
+
+<p id='temp:C:DRa00106872cb2847fc8a39f5faf' class='line'>​</p>
+
+<p id='temp:C:DRafd7baed24b9548d0a8d581bbe' class='line'>​</p>
+
+</body></html>
