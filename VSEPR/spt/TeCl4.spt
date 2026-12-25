@@ -1,0 +1,2 @@
+select @1;  lcaoCartoon ID 'sf4_1' color white scale 1.5 lonepair 'sp3de';
+zoom 125; spin on; set spin x;

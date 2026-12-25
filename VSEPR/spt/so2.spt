@@ -1,0 +1,3 @@
+select @1; 
+lcaoCartoon ID 'so2_lonepair' color white scale 2.0 LONEPAIR "sp2c";
+zoom 125; spin on; set spin x;

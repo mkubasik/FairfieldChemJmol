@@ -1,0 +1,5 @@
+select @1; 
+lcaoCartoon ID 'sh2_lonepair1' color white scale 1.5 lonepair 'sp3d';
+select @1; 
+lcaoCartoon ID 'sh2_lonepair2' color white scale 1.5 lonepair 'sp3c';
+zoom 125; spin on; set spin x;

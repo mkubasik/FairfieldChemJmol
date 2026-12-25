@@ -1,0 +1,8 @@
+select @1; lcaoCartoon ID "BrF3_1sp3de" center {-0.0 0.0 -0.0} scale 1.5 LP {0.0 -0.49999025 -0.86603105 0.7} ATOMINDEX 0;
+color lcaoCartoon opaque [xffffff];
+lcaoCartoon ID "BrF3_1sp3dd" center {-0.0 0.0 -0.0} scale 1.5 LP {0.0 -0.49999025 0.86603105 0.7} ATOMINDEX 0;
+color lcaoCartoon opaque [xffffff];
+lcaoCartoon ID "BrF3_1sp3dc" center {-0.0 0.0 -0.0} scale 1.5 LP {0.0 1.0 0.0 0.7} ATOMINDEX 0;
+lcaoCartoon ID 'BrF3_1' color white scale 1.5 lonepair 'sp3dd'
+lcaoCartoon ID 'BrF3_2' color white scale 1.5 lonepair 'sp3de'
+zoom 125; spin on; set spin x;

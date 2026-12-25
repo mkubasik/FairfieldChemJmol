@@ -1,0 +1,6 @@
+hide @4 or @3 or @6
+select @1
+lcaoCartoon ID 'BrF3_1' color white scale 1.5 lonepair 'sp3db'
+lcaoCartoon ID 'BrF3_2' color white scale 1.5 lonepair 'sp3dc'
+lcaoCartoon ID 'BrF3_3' color white scale 1.5 lonepair 'sp3de'
+zoom 125; spin on; set spin x;

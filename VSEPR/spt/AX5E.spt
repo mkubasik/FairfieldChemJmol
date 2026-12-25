@@ -1,0 +1,3 @@
+select @1; 
+lcaoCartoon LONEPAIR "sp3d2d"
+zoom 125; spin on; set spin x;
