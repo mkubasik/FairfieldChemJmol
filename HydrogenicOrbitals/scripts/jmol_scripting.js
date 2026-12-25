@@ -11,6 +11,7 @@
 // Shane Tully
 // This file provides various convenience functions for jmol scripting.
 
+// BH 11/27/2017 10:41:27 AM adapted for Jmol Unplugged. 
 
 // Constants
 var DEFAULT_PLANE_SIZE = 50;
@@ -30,7 +31,7 @@ var DEFAULT_WIREFRAME_COLORPHASE = "[255,100,0] [0,100,255]"
 
 var DEFAULT_RESOLUTION = 7;
 var DEFAULT_WIREFRAME_RESOLUTION = 1.5;
-var DEFAULT_CROSSSECTION_CONTOUR_PLANE_RESOLUTION = 5;
+var DEFAULT_CROSSSECTION_CONTOUR_PLANE_RESOLUTION = 6; // BH 11/27/2017 10:41:15 AM was 5
 
 var DEFAULT_NUM_POINTS = 5000;
 
@@ -62,6 +63,7 @@ var jmol = "jmol"
 
 
 function jmolScript(script) {
+	console.log(script);
 	Jmol.script(jmol, script);
 }
 
@@ -100,7 +102,7 @@ function jmolLoaded() {
    // Do NOT call jmolScriptWait() in here! Only jmolScript(). jmolScriptWait() will cause the page to freeze
    jmolSetToScale(isToScale);
    jmolScript("frank off; set axesMolecular; set echo top right; font echo 12 sansSerif bold; " +
-		          "axes on; axes 2; moveto 1 {1.5 0.2 1} 290 90; ");
+		          "axes on; axes 2; moveto 1 {1.5 0.2 1} 290 90");
 }
 
 
@@ -109,8 +111,8 @@ function jmolGetZoomValue() {
 }
 
 
-function jmolGetIsosurfaceInfo() {
-   return jmolGetPropertyAsArray("isosurfaceInfo");
+function jmolGetIsosurfaceInfo() { // was "isosurfaceInfo" -- BH 8/2/2014 2:33:10 AM
+	 return jmolGetPropertyAsArray("isosurfaceData");
 }
 
 
@@ -247,12 +249,22 @@ function jmolSetPostCalcFunction(functionToCall) {
    postCalcFunction = functionToCall;
 }
 
+function toJmolTransparency(transparencyPercent) {
+  return ((1 - (transparencyPercent/100))*8)|0;
+}
 
-function jmolChangeTransparency(transparencyPercect) {
+function toJmolResolution(resolution) {
+  return Math.max(resolution - curOrbital[0], 3);
+}
+
+ - curOrbital[0]
+ 
+ 
+function jmolChangeTransparency(transparencyPercent) {
    // WARNING: This function is deprecated. Use jmolChangeTransparencyByID() instead.
    
    // Transparency values must be between 0 and 1 with 0 being opaque
-   jmolScript("color isosurface translucent " + (1 - transparencyPercect / 100) + ";");
+   jmolScript("color isosurface translucent " + toJmolTransparency(transparencyPercent) + ";");
 }
 
 
@@ -261,7 +273,7 @@ function jmolChangeTransparencyByID(transparencyPercent, isosurfaceID) {
      isosurfaceID = "curOrbital";
     
   // Transparency values must be between 0 and 1 with 0 being opaque
-  jmolScript("color $" + isosurfaceID + " translucent " + (1 - transparencyPercent / 100) + ";");
+  jmolScript("color $" + isosurfaceID + " translucent " + toJmolTransparency(transparencyPercent) + ";");
 }
 
 
@@ -469,14 +481,15 @@ function jmolShowIsosurfaceShell(numPoints, radius) {
 }
 
 
-function jmolShowCrossSection(plane, resolution) {
+function jmolShowCrossSection(plane, phased, resolution) {
    if(!plane)
       plane = DEFAULT_PLANE;
 
-   if(isNaN(resolution))
-      resolution = DEFAULT_CROSSSECTION_CONTOUR_PLANE_RESOLUTION - curOrbital[0];
+   if(!resolution)
+      resolution = toJmolResolution(DEFAULT_CROSSSECTION_CONTOUR_PLANE_RESOLUTION);
      
-   jmolScript("isosurface curOrbital delete; isosurface contour* delete; isosurface crossSection" + plane + " plane " + plane + " fullplane resolution " + resolution + " atomicOrbital " + curOrbital[0] + " " + curOrbital[1] + " " + curOrbital[2] + " " + curOrbital[3] + "; javascript " + postCalcFunction + ";");
+     jmolScript("isosurface curOrbital delete; isosurface contour* delete; isosurface crossSection" + plane + " plane " + plane 
+       + " fullplane " + (phased ? "phase " : "") + "resolution " + resolution + " atomicOrbital " + curOrbital[0] + " " + curOrbital[1] + " " + curOrbital[2] + " " + curOrbital[3] + "; javascript " + postCalcFunction + ";");
    setZoom();
 }
 
@@ -489,17 +502,18 @@ function jmolHideCrossSection(plane) {
 }
 
 
-function jmolShowCrossSection3D(plane, scale3d, resolution) {
+function jmolShowCrossSection3D(plane, phased, scale3d, resolution) {
    if(!plane)
       plane = DEFAULT_PLANE;
 
    if(isNaN(resolution))
-      resolution = DEFAULT_CROSSSECTION_CONTOUR_PLANE_RESOLUTION - curOrbital[0];
+      resolution = toJmolResolution(DEFAULT_CROSSSECTION_CONTOUR_PLANE_RESOLUTION);
 
    if(isNaN(scale3d))
       scale3d = getScale3d();
 
-   jmolScript("isosurface curOrbital map plane " + plane + " scale3d " + scale3d + " fullplane color translucent 0.9 resolution " + resolution + " atomicOrbital " + curOrbital[0] + " " + curOrbital[1] + " " + curOrbital[2] + " " + curOrbital[3] + "; javascript " + postCalcFunction + ";")
+   jmolScript("isosurface curOrbital map plane " + plane + " scale3d " + scale3d + " fullplane "
+    + (phased ? "phase " : "") + "color translucent 0.9 resolution " + resolution + " atomicOrbital " + curOrbital[0] + " " + curOrbital[1] + " " + curOrbital[2] + " " + curOrbital[3] + "; javascript " + postCalcFunction + ";")
    setZoom();
 }
 
@@ -512,7 +526,7 @@ function jmolShowContour(plane, numLines, resolution) {
       numLines = DEFAULT_CONTOUR_NUM_LINES;
 
    if(isNaN(resolution))
-      resolution = DEFAULT_CROSSSECTION_CONTOUR_PLANE_RESOLUTION - curOrbital[0];
+      resolution = toJmolResolution(DEFAULT_CROSSSECTION_CONTOUR_PLANE_RESOLUTION);
 
    jmolScript("isosurface curOrbital delete; isosurface crossSection* delete; isosurface contour" + plane + " plane " + plane + " contour " + numLines + " resolution " + resolution + " atomicOrbital " + curOrbital[0] + " " + curOrbital[1] + " " + curOrbital[2] + " " + curOrbital[3] + "; javascript " + postCalcFunction + ";");
    setZoom();
@@ -532,7 +546,7 @@ function jmolShowContour3D(plane, numLines, resolution, scale3d) {
       numLines = DEFAULT_CONTOUR_NUM_LINES;
 
    if(isNaN(resolution))
-      resolution = DEFAULT_CROSSSECTION_CONTOUR_PLANE_RESOLUTION - curOrbital[0];
+      resolution = toJmolResolution(DEFAULT_CROSSSECTION_CONTOUR_PLANE_RESOLUTION);
 
    if(isNaN(scale3d))
       scale3d = getScale3d();
@@ -565,7 +579,7 @@ function jmolShowSphericalNode(radius, numNode, transparencyPercent, color) {
    if(isNaN(transparencyPercent))
       transparencyPercent = DEFAULT_NODE_TRANSPARENCY;
 
-   jmolScript("isosurface spherical" + numNode + " resolution 1.2 color " + color + " color translucent " + (1 - (transparencyPercent/100)) + " sphere " + radius + ";");
+   jmolScript("isosurface spherical" + numNode + " resolution " + toJmolResolution(5) + " color " + color + " color translucent " + toJmolTransparency(transparencyPercent) + " sphere " + radius + ";");
 }
 
 
@@ -579,11 +593,10 @@ function jmolShowConicalNode(conicalConstant, numNode, transparencyPercent, colo
       color = DEFAULT_NODE_COLOR;
    if(isNaN(transparencyPercent))
       transparencyPercent = DEFAULT_NODE_TRANSPARENCY;
-   alert
    if(conicalConstant == "0.0")
-      jmolScript("draw conical" + numNode + " width " + getNodeWidth() + " scale " + getNodeScale() + " color " + color + " color translucent " + (1 - (transparencyPercent/100)) + " cylinder {0 0 -0.03} {0 0 0.03};");
+      jmolScript("draw conical" + numNode + " width " + getNodeWidth() + " scale " + getNodeScale() + " color translucent " + toJmolTransparency(transparencyPercent) + " " + color + " cylinder {0 0 -0.03} {0 0 0.03};");
    else
-      jmolScript("isosurface conical" + numNode + " scale " + getNodeScale() + " resolution 1  color " + color + " color translucent " + (1 - (transparencyPercent/100)) + " functionxy = \"" + conicalConstant + "*(x**2+y**2)**0.5\";");
+      jmolScript("isosurface conical" + numNode + " scale " + getNodeScale() + " resolution " + (1/+getNodeScale()) + " color translucent " + toJmolTransparency(transparencyPercent) + " " + color + " functionxy = \"" + conicalConstant + "*(x**2+y**2)**0.5\";");
 }
 
 
@@ -599,7 +612,7 @@ function jmolShowPlanarNode(angle, numNode, transparencyPercent, color) {
    if(isNaN(transparencyPercent))
       transparencyPercent = DEFAULT_NODE_TRANSPARENCY;
 
-   jmolScriptWait("isosurface planar" + numNode + " scale " + getNodeScale() + " resolution 0.5 color " + color + " color translucent " + (1 - (transparencyPercent/100)) + " plane @{plane" + angle + "};");
+   jmolScriptWait("isosurface planar" + numNode + " scale " + getNodeScale() + " resolution 0.5 color " + color + " color translucent " + toJmolTransparency(transparencyPercent) + " plane @{plane" + angle + "};");
 }
 
 

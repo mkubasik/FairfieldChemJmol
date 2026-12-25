@@ -92,7 +92,6 @@ function calcJmolData(vertices, stepSize)
     radii = new Array();
         
     jmolFlotData = new Array();
-
     for (var i = 0; i < vertices.length; i++)                               // find length from center of each vertex and add to radii array
     {
         radii[i] = Math.sqrt( Math.pow(vertices[i][0], 2) + Math.pow(vertices[i][1], 2) + Math.pow(vertices[i][2], 2) );

@@ -11,6 +11,8 @@
 // Thomas Stitt, Brian Hardock & Shane Tully
 // Functions related to creating and graphing data for jmol and radial flot plots
 
+// updated 1/3/2019 BH Jmol unplugged  -- adds planarConical
+
 
 // Constants
 var DEFAULT_N = 1;
@@ -21,6 +23,12 @@ var MAX_N_MAGNITUDE = 5;
 
 var TOUR_LOCATION = "scripts/tour.spt";
 var MODELS_LOCATION = "models/";
+
+var notifyBadNLM = false;
+
+function getModelsLocation() {
+  return (self.ORBITALS_LOCATION || "") + MODELS_LOCATION;
+}
 
 var INCREASE_EXTENT = 1;
 var DECREASE_EXTENT = -1;
@@ -39,8 +47,11 @@ var NODEMENU_BACKGROUND = "rgba(134, 184, 36, 0.85)";
 var NODEMENU_BACKGROUND_MOVING = "rgba(134, 184, 36, 0.5)";
 var FLOT_TOOLTIP_BG = "#B9B3FF";
 
+var DEFAULT_MC_PLANAR_NODE_COLOR = "lightgreen";
+var DEFAULT_MC_CONICAL_NODE_COLOR = "lightblue";
+var DEFAULT_MC_SPHERICAL_NODE_COLOR = "yellow";
 var DEFAULT_MC_NODE_COLOR = "yellow";
-var DEFAULT_MC_NODE_TRANSPARENCY = 25;
+var DEFAULT_MC_NODE_TRANSPARENCY = 60; // BH 11/27/2017 10:44:36 AM
 
 // Keep track of what isosurface mode is displayed
 var P_POINTILLIST_S = 0;
@@ -64,6 +75,9 @@ var CONTOUR_XY = 8;
 var CONTOUR_XZ = 9;
 var CONTOUR_YZ = 10;
 var RADIAL_SHELL = 12;
+var CROSS_SECTION_XYP = 25;
+var CROSS_SECTION_XZP = 26;
+var CROSS_SECTION_YZP = 27;
 var DEFAULT_ISOSURFACE = P_POINTILLIST_M;
 
 var SMALL_POINTILLIST_DOTS = 1;
@@ -150,6 +164,8 @@ document.addEventListener("DOMContentLoaded", function()
 {
         document.getElementById("showOrbital").addEventListener("click", actionListener, false);
 
+        document.getElementById("curIsosurfaceType").addEventListener("click", actionListener, false);
+
         document.getElementById("decreaseFlotExtentButton").addEventListener("click", actionListener, false);
         document.getElementById("increaseFlotExtentButton").addEventListener("click", actionListener, false);
         
@@ -186,6 +202,9 @@ document.addEventListener("DOMContentLoaded", function()
         document.getElementById("crossSectionXY").addEventListener("click", actionListener, false);
         document.getElementById("crossSectionXZ").addEventListener("click", actionListener, false);
         document.getElementById("crossSectionYZ").addEventListener("click", actionListener, false);
+        document.getElementById("crossSectionXYP").addEventListener("click", actionListener, false);
+        document.getElementById("crossSectionXZP").addEventListener("click", actionListener, false);
+        document.getElementById("crossSectionYZP").addEventListener("click", actionListener, false);
         document.getElementById("contourParent").addEventListener("click", actionListener, false);
         document.getElementById("contourXY").addEventListener("click", actionListener, false);
         document.getElementById("contourXZ").addEventListener("click", actionListener, false);
@@ -252,7 +271,46 @@ function pausecomp(millis) {
 
 function actionListener(evt)
 {   
-    if(evt.target == document.getElementById("decreaseFlotExtentButton"))
+  var clearIt = false;
+
+  if(evt.target == document.getElementById("decreaseN"))
+    {
+        changeNTextboxValue(false);
+		clearIt = true;
+    }
+    else if(evt.target == document.getElementById("increaseN"))
+    {
+        changeNTextboxValue(true);
+		clearIt = true;
+    }
+    else if(evt.target == document.getElementById("decreaseL"))
+    {
+        changeLTextboxValue(false);
+		clearIt = true;
+    }
+    else if(evt.target == document.getElementById("increaseL"))
+    {
+        changeLTextboxValue(true);
+		clearIt = true;
+    }
+    else if(evt.target == document.getElementById("decreaseM"))
+    {
+        changeMTextboxValue(false);
+		clearIt = true;
+    }
+    else if(evt.target == document.getElementById("increaseM"))
+    {
+        changeMTextboxValue(true);
+		clearIt = true;
+    }
+
+if (clearIt) {
+   jmolDeleteAllIsosurfaces();
+   return;
+}
+
+
+      if(evt.target == document.getElementById("decreaseFlotExtentButton"))
     {
         changeExtent(DECREASE_EXTENT);
         flotPlot();
@@ -290,33 +348,8 @@ function actionListener(evt)
             curIsosurfaceMode = D_POINTILLIST_M;
 
         jmolIsosurfaceChange(curIsosurfaceMode);
-    }
-
-    else if(evt.target == document.getElementById("decreaseN"))
-    {
-        changeNTextboxValue(false);
-    }
-    else if(evt.target == document.getElementById("increaseN"))
-    {
-        changeNTextboxValue(true);
-    }
-    else if(evt.target == document.getElementById("decreaseL"))
-    {
-        changeLTextboxValue(false);
-    }
-    else if(evt.target == document.getElementById("increaseL"))
-    {
-        changeLTextboxValue(true);
-    }
-    else if(evt.target == document.getElementById("decreaseM"))
-    {
-        changeMTextboxValue(false);
-    }
-    else if(evt.target == document.getElementById("increaseM"))
-    {
-        changeMTextboxValue(true);
-    }
-    else if(evt.target == document.getElementById("showOrbital"))
+    } else if(evt.target == document.getElementById("showOrbital")
+      || evt.target == document.getElementById("curIsosurfaceType"))
     {
         // If the current isosurface mode is one of the types shown by clicking
         // on the flot graph, then the values will be incorrect for a different
@@ -407,6 +440,22 @@ function actionListener(evt)
     else if(evt.target == document.getElementById("crossSectionYZ"))
     {
         jmolIsosurfaceChange(CROSS_SECTION_YZ);
+    }
+    else if(evt.target == document.getElementById("crossSectionPhasedParent"))
+    {
+        alert("Please select a cross section plane from the submenu.");
+    }
+    else if(evt.target == document.getElementById("crossSectionXYP"))
+    {
+        jmolIsosurfaceChange(CROSS_SECTION_XYP);
+    }
+    else if(evt.target == document.getElementById("crossSectionXZP"))
+    {
+        jmolIsosurfaceChange(CROSS_SECTION_XZP);
+    }
+    else if(evt.target == document.getElementById("crossSectionYZP"))
+    {
+        jmolIsosurfaceChange(CROSS_SECTION_YZP);
     }
     else if(evt.target == document.getElementById("contourParent"))
     {
@@ -630,6 +679,7 @@ function actionListener(evt)
         
         flotPlot(); 
     }
+    
 }
 
 
@@ -820,132 +870,112 @@ function jmolHighlightSphereicalShell(atRadius)
 }
 
 
+function val(MLN) { return parseInt(document.getElementById("orbitalInput"+MLN).value) }
+
+function setVal(MLN, i) { document.getElementById("orbitalInput"+MLN).value = i }
+
 function changeNTextboxValue(increment)
 {
     // Get current N value
-    var curValue = parseInt(document.getElementById("orbitalInputN").value);
+    var curValue = val("N");
     
     if(increment)
     {
-        // Show error if trying to make N invalid
-        if(curValue == MAX_N_MAGNITUDE)
-                alert("Only orbitals with n \u2264 5 can be displayed.");
-        else
+        if(curValue == MAX_N_MAGNITUDE) {
+           alert("Only orbitals with n \u2264 5 can be displayed.");
+        } else {
             curValue++;
-    }
-    else if(!increment)
-    {
-        // Show error if trying to make N invalid
-        if(curValue == 1)
-                alert("n must be \u2265 1");
-        else
-        {
-            curValue--;
-            
-            // Check that the other checkboxes aren't invalid now
-            checkLTextboxValue(curValue);
+	  }
+    } else {
+        if(curValue == 1) {
+		if (notifyBadNLM)      alert("n must be \u2265 1");
+        } else {
+            curValue--;            
         }
     }
 
-    // Update N
-    document.getElementById("orbitalInputN").value = curValue;
+    setVal("N", curValue);
+    checkLTextboxValue(curValue);
 }
-
-function changeLTextboxValue(increment)
-{
-    // Get current L and N values
-    var curValue = parseInt(document.getElementById("orbitalInputL").value);
-    var curN = parseInt(document.getElementById("orbitalInputN").value);
-
-    if(increment)
-    {
-        // Show error if attempting to make L invalid
-        if(curValue == (curN-1))
-            alert("Only orbitals with \u2113 \u2264 n-1 (in this case, " + (curN-1) + ") can be displayed."); 
-        // Else, increment L
-        else
-            curValue++;
-    }
-    else if(!increment)
-    {
-        // Show error if attempting to make L invalid
-        if(curValue == 0)
-            alert("\u2113 must be \u2265 0");
-        else
-        {
-            // Decrement L
-            curValue--;
-            
-            // Check that the other checkboxes aren't invalid now
-            checkMTextboxValue();
-        }
-    }
-
-    // Update L
-    document.getElementById("orbitalInputL").value = curValue;
-}
-
-function changeMTextboxValue(increment)
-{
-    // Get current M and L values
-    var curValue = parseInt(document.getElementById("orbitalInputM").value);
-    var curL = parseInt(document.getElementById("orbitalInputL").value);
-
-    // Show error if attempting to make M invalid
-    if((!increment && curValue == -curL) || (increment && curValue == curL))
-        alert("Only orbitals with m(\u2113) \u2264 -\u2113 and \u2265 \u2113 (in this case, " + -curL + " and " + curL + ") can be displayed.");
-    // Else, increment or decrement M appropriately
-    else
-    {
-        if(increment)
-            curValue++;
-        else if(!increment)
-            curValue--;
-    }
-
-    // Update M
-    document.getElementById("orbitalInputM").value = curValue;
-}
-
 
 function checkLTextboxValue(curNValue) {
     // L must be >= 0 and <= N
     // Check is this is the case if not, adjust the values
-    if(document.getElementById("orbitalInputL").value > (curNValue-1)) {
-        document.getElementById("orbitalInputL").value = document.getElementById("orbitalInputL").value-1;
+    if(val("L") > (curNValue-1)) {
+        setVal("L", val("L")-1);
         // If L was changed, M needs checked now as well
         checkMTextboxValue();
     }
 }
 
+function changeLTextboxValue(increment)
+{
+    // Get current L and N values
+    var curValue = val("L");
+    var curN = val("N");
 
-function checkMTextboxValue() {
-    // M is <= l and >= l
-    // Check is this is the case if not, adjust the values
-    if(document.getElementById("orbitalInputM").value >= document.getElementById("orbitalInputL").value)
-        document.getElementById("orbitalInputM").value = document.getElementById("orbitalInputM").value-1;
-    else if(document.getElementById("orbitalInputM").value <= -document.getElementById("orbitalInputL").value)
-        document.getElementById("orbitalInputM").value = parseInt(document.getElementById("orbitalInputM").value)+1;
+    if(increment) {
+        // Show error if attempting to make L invalid
+        if(curValue == (curN-1)) {
+		  if (notifyBadNLM)           alert("Only orbitals with \u2113 \u2264 n-1 (in this case, " + (curN-1) + ") can be displayed."); 
+        } else {
+            curValue++;
+	   }
+    } else {
+        // Show error if attempting to make L invalid
+        if(curValue == 0) {
+ 		if (notifyBadNLM)  alert("\u2113 must be \u2265 0");
+        } else {
+            curValue--;
+        }
+    }
+
+    setVal("L", curValue);
+    checkMTextboxValue();
 }
 
+function checkMTextboxValue() {
+    // -l <= M <= l
+	var m = val("M");
+	var l = val("L");
+    // Check is this is the case if not, adjust the values
+    if(Math.abs(m) > l)
+        setVal("M", (m <= 0 ? -l : l));
+}
+
+function changeMTextboxValue(increment)
+{
+    // Get current M and L values
+    var curValue = val("M");
+    var curL = val("L");
+
+    // Show error if attempting to make M invalid
+    if((!increment && curValue == -curL) || (increment && curValue == curL)) {
+		 if (notifyBadNLM)        alert("Only orbitals with m(\u2113) \u2264 -\u2113 and \u2265 \u2113 (in this case, " + -curL + " and " + curL + ") can be displayed.");
+    } else if(increment) {
+            curValue++;
+    } else {
+            curValue--;
+    }
+
+    setVal("M", curValue);
+}
 
 function isOrbitalInputValid()
 {
-    // Jmol holds javascript execution while it is performing calculations. This will allow
+    // Jmol holds javascriSpt execution while it is performing calculations. This will allow
     // a user to bypass the checks on the orbital N, L, and M values and obtain an invalid value
     // in some or all of the textboxes.
     // Perform a final check to make sure that everything is still valid before displaying another orbital
-    var n = parseInt(document.getElementById("orbitalInputN").value);
-    var l = parseInt(document.getElementById("orbitalInputL").value);
-    var m = parseInt(document.getElementById("orbitalInputM").value);
+    var n = val("N");
+    var l = val("L");
+    var m = val("M");
     
     return ((n > 0 && n <= MAX_N_MAGNITUDE) && (l >= 0 && l < n) && (Math.abs(m) <= l));
 }
 
-
 function jmolIsosurfaceChange(isosurfaceMode)
 {
-
 
     // Check if an argument was given
     if(isNaN(isosurfaceMode))
@@ -968,6 +998,7 @@ function jmolIsosurfaceChange(isosurfaceMode)
     // Clear all isosurfaces in advance of the new isosurface
     jmolDeleteAllIsosurfaces();
 
+
     // Update curIsosurfaceMode
     curIsosurfaceMode = isosurfaceMode;
 
@@ -976,7 +1007,7 @@ function jmolIsosurfaceChange(isosurfaceMode)
         setIsosurfaceMenuLabel("Phase Pointillist S");
         if(isPrecomputed() && !document.getElementById("monteCarloRadioButton").checked) {
             jmolSetDotScale(SMALL_POINTILLIST_DOTS);
-            jmolLoadModel(MODELS_LOCATION + jmolGetN() + jmolGetL() + jmolGetM() + "_phase.jvxl");
+            jmolLoadModel(getModelsLocation() + jmolGetN() + jmolGetL() + jmolGetM() + "_phase.jvxl");
         } else {
             jmolShowPointillist(SMALL_POINTILLIST_DOTS, numPoints, DEFAULT_MC_CUTOFF, DEFAULT_MC_RESOLUTION);
         }
@@ -986,17 +1017,18 @@ function jmolIsosurfaceChange(isosurfaceMode)
         setIsosurfaceMenuLabel("Phase Pointillist M");
         if(isPrecomputed() && !document.getElementById("monteCarloRadioButton").checked) {
             jmolSetDotScale(MEDIUM_POINTILLIST_DOTS);
-            jmolLoadModel(MODELS_LOCATION + jmolGetN() + jmolGetL() + jmolGetM() + "_phase.jvxl");
+            jmolLoadModel(getModelsLocation() + jmolGetN() + jmolGetL() + jmolGetM() + "_phase.jvxl");
         } else {
             jmolShowPointillist(MEDIUM_POINTILLIST_DOTS, numPoints, DEFAULT_MC_CUTOFF, DEFAULT_MC_RESOLUTION);
         }
     }
     else if(isosurfaceMode == P_POINTILLIST_L)
     {
+    
         setIsosurfaceMenuLabel("Phase Pointillist L");
         if(isPrecomputed() && !document.getElementById("monteCarloRadioButton").checked) {
             jmolSetDotScale(LARGE_POINTILLIST_DOTS);
-            jmolLoadModel(MODELS_LOCATION + jmolGetN() + jmolGetL() + jmolGetM() + "_phase.jvxl");
+            jmolLoadModel(getModelsLocation() + jmolGetN() + jmolGetL() + jmolGetM() + "_phase.jvxl");
         } else {
             jmolShowPointillist(LARGE_POINTILLIST_DOTS, numPoints, DEFAULT_MC_CUTOFF, DEFAULT_MC_RESOLUTION);
         }
@@ -1006,7 +1038,7 @@ function jmolIsosurfaceChange(isosurfaceMode)
         setIsosurfaceMenuLabel("Density Pointillist S");
         if(isPrecomputed() && !document.getElementById("monteCarloRadioButton").checked) {
             jmolSetDotScale(SMALL_POINTILLIST_DOTS);
-            jmolLoadModel(MODELS_LOCATION + jmolGetN() + jmolGetL() + jmolGetM() + "_density.jvxl");
+            jmolLoadModel(getModelsLocation() + jmolGetN() + jmolGetL() + jmolGetM() + "_density.jvxl");
         } else {
             jmolShowDensityPointillist(SMALL_POINTILLIST_DOTS, numPoints, seed);
         }
@@ -1016,7 +1048,7 @@ function jmolIsosurfaceChange(isosurfaceMode)
         setIsosurfaceMenuLabel("Density Pointillist M");
         if(isPrecomputed() && !document.getElementById("monteCarloRadioButton").checked) {
             jmolSetDotScale(MEDIUM_POINTILLIST_DOTS);
-            jmolLoadModel(MODELS_LOCATION + jmolGetN() + jmolGetL() + jmolGetM() + "_density.jvxl");
+            jmolLoadModel(getModelsLocation() + jmolGetN() + jmolGetL() + jmolGetM() + "_density.jvxl");
         } else {
             jmolShowDensityPointillist(MEDIUM_POINTILLIST_DOTS, numPoints, seed);
         }
@@ -1026,7 +1058,7 @@ function jmolIsosurfaceChange(isosurfaceMode)
         setIsosurfaceMenuLabel("Density Pointillist L");
         if(isPrecomputed() && !document.getElementById("monteCarloRadioButton").checked) {
             jmolSetDotScale(LARGE_POINTILLIST_DOTS);
-            jmolLoadModel(MODELS_LOCATION + jmolGetN() + jmolGetL() + jmolGetM() + "_density.jvxl");
+            jmolLoadModel(getModelsLocation() + jmolGetN() + jmolGetL() + jmolGetM() + "_density.jvxl");
         } else {
             jmolShowDensityPointillist(LARGE_POINTILLIST_DOTS, numPoints, seed);
         }
@@ -1063,13 +1095,28 @@ function jmolIsosurfaceChange(isosurfaceMode)
     }
     else if(isosurfaceMode == CROSS_SECTION_XZ)
     {
-        setIsosurfaceMenuLabel("Cross-Section XZ");
+        setIsosurfaceMenuLabel("Colored Cross-Section XZ");
         (!is3D) ? jmolShowCrossSection("XZ") : jmolShowCrossSection3D("XZ");
     }
     else if(isosurfaceMode == CROSS_SECTION_YZ)
     {
-        setIsosurfaceMenuLabel("Cross-Section YZ");
+        setIsosurfaceMenuLabel("Colored Cross-Section YZ");
         (!is3D) ? jmolShowCrossSection("YZ") : jmolShowCrossSection3D("YZ");
+    }
+    else if(isosurfaceMode == CROSS_SECTION_XYP)
+    {
+        setIsosurfaceMenuLabel("Phased Cross-Section XY");
+        (!is3D) ? jmolShowCrossSection("XY", true) : jmolShowCrossSection3D("XY", true);
+    }
+    else if(isosurfaceMode == CROSS_SECTION_XZP)
+    {
+        setIsosurfaceMenuLabel("Phased Cross-Section XZ");
+        (!is3D) ? jmolShowCrossSection("XZ", true) : jmolShowCrossSection3D("XZ", true);
+    }
+    else if(isosurfaceMode == CROSS_SECTION_YZP)
+    {
+        setIsosurfaceMenuLabel("Phased Cross-Section YZ");
+        (!is3D) ? jmolShowCrossSection("YZ", true) : jmolShowCrossSection3D("YZ", true);
     }
     else if(isosurfaceMode == CONTOUR_XY)
     {
@@ -1093,9 +1140,6 @@ function jmolIsosurfaceChange(isosurfaceMode)
         jmolShowIsosurfaceShell(numPoints, lastRadius);
     }
     
-    // Show the calculating menu after given amount of a time (in ms)
-    showCalcMenu(800);
-
     // Set the new orbital's transparency to whatever the old one was at
     jmolChangeTransparencyByID($("#transparencySlider").slider("value"));
 
@@ -1137,8 +1181,23 @@ function jmolIsosurfaceChange(isosurfaceMode)
 }
 
 
+var calculating = false;
+
+function showCalcMenu(waitTime)
+{
+//    if(!isNaN(waitTime)) {
+        calculating = true;
+//	  calcTimer = setTimeout(function(){
+
+calculating &&(document.getElementById("calcMenu").style.display = "block")
+
+//}, waitTime);
+//	}
+}
+
 function postJmolCalc()
 {
+   calculating = false;
    // The calculation is done so cancel the timer so the menu isn't shown we finished
    // before the timeout period is over
    clearTimeout(calcTimer);
@@ -1161,13 +1220,6 @@ function postJmolCalc()
 }
 
 
-function showCalcMenu(waitTime)
-{
-    if(!isNaN(waitTime))
-        calcTimer = setTimeout("document.getElementById(\"calcMenu\").style.display = \"block\"", waitTime);
-}
-
-
 function startTour()
 {
 	// Reset jmol
@@ -1178,9 +1230,9 @@ function startTour()
 
     // For now, we're hard coding the tour at 3 2 0. Set the values as such.
     // This block of code is temporary until the tour can accomodate any orbital.
-    document.getElementById("orbitalInputN").value = "3";
-    document.getElementById("orbitalInputL").value = "2";
-    document.getElementById("orbitalInputM").value = "0";
+    setVal("N", 3);
+    setVal("L", 2);
+    setVal("M", 0);
     
     updateOrbitalValues();
     updateOrbitalNameLabel();
@@ -1202,7 +1254,7 @@ function startTour()
     document.getElementById("tour").value = "Stop Tour";
 
     // Run tour script
-    jmolRunScript(TOUR_LOCATION);
+    jmolRunScript((self.ORBITALS_LOCATION || "") + TOUR_LOCATION);
 }
 
 
@@ -1251,7 +1303,31 @@ function updateNodesLabel()
 }
 
 
+var numSpherical, numConical, numPlanarConical, numPlanar;
+
 function setNodesCheckboxes()
+{
+    // Get number of each type of node
+    numSpherical = getNumSphericalNodes();
+    numConical = getNumConicalNodes();
+    numPlanar = getNumPlanarNodes();
+    numPlanarConical = numConical < 1 ? 0 : getNumPlanarConicalNodes(); // 0 or 1
+
+console.log([numSpherical, numConical, numPlanar, numPlanarConical])
+
+    // Disable everything to reset from previous orbital
+    resetNodeCheckboxes();
+    
+    // Enable the correct checkboxes for the current orbital
+    for(var i=1; i<=numSpherical; i++)
+        document.getElementById("spherical" + i).style.visibility = "visible";
+    for(var i=1; i<=numConical - numPlanarConical; i++)
+        document.getElementById("conical" + i).style.visibility = "visible";
+    for(var i=1; i<=numPlanar + numPlanarConical; i++)
+        document.getElementById("planar" + i).style.visibility = "visible";
+}
+
+function setNodesCheckboxesNoConicalPlanar()
 {
     // Get number of each type of node
     var numSpherical = getNumSphericalNodes();
@@ -1263,11 +1339,11 @@ function setNodesCheckboxes()
     
     // Enable the correct checkboxes for the current orbital
     for(var i=1; i<=numSpherical; i++)
-        document.getElementById("spherical" + i).disabled = false;
+        document.getElementById("spherical" + i).style.visibility = "visible";
     for(var i=1; i<=numConical; i++)
-        document.getElementById("conical" + i).disabled = false;
+        document.getElementById("conical" + i).style.visibility = "visible";
     for(var i=1; i<=numPlanar; i++)
-        document.getElementById("planar" + i).disabled = false;
+        document.getElementById("planar" + i).style.visibility = "visible";
 }
 
 
@@ -1279,24 +1355,24 @@ function resetNodeCheckboxes()
     for(var i=1; i<=4; i++)
     {
         document.getElementById("spherical" + i).checked = false;
-        document.getElementById("spherical" + i).disabled = true;
+        document.getElementById("spherical" + i).style.visibility = 'hidden';
         document.getElementById("conical" + i).checked = false;
-        document.getElementById("conical" + i).disabled = true;
+        document.getElementById("conical" + i).style.visibility = 'hidden';
         document.getElementById("planar" + i).checked = false;
-        document.getElementById("planar" + i).disabled = true;
+        document.getElementById("planar" + i).style.visibility = 'hidden';
     }
 }
 
 
 function getNumSphericalNodes()
 {
-    return jmolGetN() - jmolGetL() - 1;
+    return +jmolGetN() - jmolGetL() - 1;
 }
 
 
 function getNumConicalNodes()
 {
-    return jmolGetL() - Math.abs(jmolGetM());
+    return +jmolGetL() - Math.abs(jmolGetM());
 }
 
 
@@ -1305,12 +1381,17 @@ function getNumPlanarNodes()
     return Math.abs(jmolGetM());
 }
 
+function getNumPlanarConicalNodes()
+{
+    return (+jmolGetL() - jmolGetM())%2;
+}
+
 
 function haveOrbitalValuesChanged()
 {
-    n = document.getElementById("orbitalInputN").value;
-    l = document.getElementById("orbitalInputL").value;
-    m = document.getElementById("orbitalInputM").value;
+    n = val("N");
+    l = val("L");
+    m = val("M");
     
     return (jmolGetN() != n || jmolGetL() != l || jmolGetM() != m);
 }
@@ -1319,11 +1400,11 @@ function haveOrbitalValuesChanged()
 function updateOrbitalValues(n, l, m)
 {
     if(isNaN(n))
-        n = document.getElementById("orbitalInputN").value;
+        n = val("N");
     if(isNaN(l))
-        l = document.getElementById("orbitalInputL").value;
+        l = val("L");
     if(isNaN(m))
-        m = document.getElementById("orbitalInputM").value;
+        m = val("M");
 
     // Perform a final check to verify orbital inputs
     if(!isOrbitalInputValid()) {
@@ -1331,9 +1412,9 @@ function updateOrbitalValues(n, l, m)
         alert("Error: The orbital values n, \u2113, or m are invalid. Resetting them to 1 0 0 respectively.");
 
         // Revert textboxes to default N, L, and M
-        document.getElementById("orbitalInputN").value = DEFAULT_N;
-        document.getElementById("orbitalInputL").value = DEFAULT_L;
-        document.getElementById("orbitalInputM").value = DEFAULT_M;
+        setVal("N", DEFAULT_N);
+        setVal("L", DEFAULT_L);
+        setVal("M", DEFAULT_M);
 
         // Update local vars
         n = DEFAULT_N;
@@ -1356,11 +1437,11 @@ function showSphericalNode(numNode)
 
     var radii = radiiMap["" + jmolGetN() + jmolGetL()];
 
-    jmolShowSphericalNode(radii[numNode-1], numNode, DEFAULT_MC_NODE_TRANSPARENCY, DEFAULT_MC_NODE_COLOR);
+    jmolShowSphericalNode(radii[numNode-1], numNode, DEFAULT_MC_NODE_TRANSPARENCY, DEFAULT_MC_SPHERICAL_NODE_COLOR);
 }
 
 
-function showConicalNode(numNode)
+function showConicalNode(numNode, isPlanar)
 {
     // First number of key is L value. Second number is M value.
     var anglesMap = {"10": ["0.0"], "21": ["0.0"], "32": ["0.0"], "43": ["0.0"],
@@ -1381,7 +1462,7 @@ function showConicalNode(numNode)
     if(numNode == 2)
         c = -c;
 
-    jmolShowConicalNode(c, numNode, DEFAULT_MC_NODE_TRANSPARENCY, DEFAULT_MC_NODE_COLOR);
+    jmolShowConicalNode(c, numNode, DEFAULT_MC_NODE_TRANSPARENCY, isPlanar ? DEFAULT_MC_PLANAR_NODE_COLOR : DEFAULT_MC_CONICAL_NODE_COLOR);
 
     // There's only one orbital with 4 nodes (L=4, M=0). If this is it, change the c to the second value
     if(c != "0.0" && (numNode == 3 || numNode == 4) && angles.length > 1) {
@@ -1391,13 +1472,18 @@ function showConicalNode(numNode)
         if(numNode == 4)
             c = -c;
 
-        jmolShowConicalNode(c, numNode, DEFAULT_MC_NODE_TRANSPARENCY, DEFAULT_MC_NODE_COLOR);
+        jmolShowConicalNode(c, numNode, DEFAULT_MC_NODE_TRANSPARENCY, DEFAULT_MC_CONICAL_NODE_COLOR);
     }
 }
 
 
 function showPlanarNode(numNode)
 {
+
+  if (numNode > numPlanar) {
+	return showConicalNode(numConical, true);
+  }
+
     var angles = {"-1": ["(0, 90, 90)"],
                       "1": ["(0, 0, 90)"],
                      "-2": ["(0, 0, 90)", "(0, 90, 90)"],
@@ -1407,7 +1493,7 @@ function showPlanarNode(numNode)
                      "-4": ["(0, 0, 90)", "(0, 45, 90)", "(0, 90, 90)", "(0, -45, 90)"],
                       "4": ["(0, 22.5, 90)", "(0, -22.5, 90)", "(0, 67.5, 90)", "(0, -67.5, 90)"]};
     
-    jmolShowPlanarNode(angles[jmolGetM()][numNode-1], numNode, DEFAULT_MC_NODE_TRANSPARENCY, DEFAULT_MC_NODE_COLOR);
+    jmolShowPlanarNode(angles[jmolGetM()][numNode-1], numNode, DEFAULT_MC_NODE_TRANSPARENCY, DEFAULT_MC_PLANAR_NODE_COLOR);
 }
 
 
@@ -1471,9 +1557,9 @@ function resetPage()
     setIsosurfaceMenuLabel("Display Mode");
 
     // Reset orbital numbers inputs
-    document.getElementById("orbitalInputN").value = DEFAULT_N;
-    document.getElementById("orbitalInputL").value = DEFAULT_L;
-    document.getElementById("orbitalInputM").value = DEFAULT_M;
+    setVal("N", DEFAULT_N);
+    setVal("L", DEFAULT_L);
+    setVal("M", DEFAULT_M);
 
     // Reset nodes
     resetNodeCheckboxes();

@@ -247,19 +247,30 @@ input {
 /* Superfish menu properties */
 .sf-menu a {
    color: #333333 !important;
+   z-index:1000000;
 }
 
 .sf-menu li {
    /* Blue background */
    background: #B9B3FF !important;
+   z-index:1000001;
    /* Green background */
 	/*background: #6A9915 !important;*/
 }
 
-.sf-menu li:hover, .sf-menu li.sfHover,
-.sf-menu a:focus, .sf-menu a:hover, .sf-menu a:active {
+.sf-menu a:active,
+.sf-menu a:focus, .sf-menu a:hover {
 	/* Blue background */
    background: #8F85FF !important;
+   z-index:1000002;
+   /* Green background */
+   /*background: #7EB816 !important;*/
+}
+
+.sf-menu li:hover, .sf-menu li.sfHover {
+	/* Blue background */
+   background: #8F85FF !important;
+   z-index:1000003;
    /* Green background */
    /*background: #7EB816 !important;*/
 }
