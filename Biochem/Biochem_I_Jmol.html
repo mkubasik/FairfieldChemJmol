@@ -34,7 +34,7 @@ html, body { height:100%; overflow:hidden; margin:0; padding:0; width:100%; }
 	var side = "bottom"	// you can set this to "top" or "bottom" -- position of the Jmol panel
 	var w = 30			// you can set this to any integer, meaning percent of window width assigned to the left	 Jmol panel
 	var h = 80			// you can set this to any integer, meaning percent of window height assigned to Jmol panel
-	var JmolPath = "jmol/jsmol/"	// adjust according to your location of the JSmol library
+	var JmolPath = "../jmol/jsmol/"	// adjust according to your location of the JSmol library
 //      --------------
 
 document.writeln('<script src="' + JmolPath + 'JSmol.min.js" type="text/javascript"><' + '/script>');
@@ -56,6 +56,8 @@ cssTx += '#textPaneB { left:' + w + '%; width:' + (100-w) + '%;' + ( side=="bott
 cssTx += '</style>';
 document.writeln(cssTx);
 </script>
+
+<link rel="icon" type="image/png" href="../images/favicon.png">
 </head>
 
 <body>

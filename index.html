@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jmol Pages | Fairfield University Chemistry &amp; Biochemistry</title>
+<meta name="description" content="Interactive 3D molecular models for teaching chemistry and biochemistry at Fairfield University.">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<style>
+  :root { --ink:#1f2a33; --muted:#56646f; --line:#d5dce1; --accent:#a3182f; --paper:#fff; --band:#eef2f4; }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); background:var(--paper); font:1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .wrap { max-width:46rem; margin:0 auto; padding:0 1.25rem; }
+  header { background:var(--band); padding:3.5rem 0 2.75rem; }
+  h1, h2 { font-family:Georgia, "Times New Roman", serif; line-height:1.2; }
+  h1 { margin:0 0 .75rem; font-size:clamp(2rem, 6vw, 2.6rem); }
+  header p { margin:0; max-width:38rem; }
+  header .dept { margin-top:1rem; color:var(--muted); }
+  .masthead { display:flex; align-items:center; gap:2.25rem; }
+  .shield { flex:none; width:8rem; height:auto; }
+  @media (max-width:36rem) { .masthead { flex-direction:column; align-items:flex-start; gap:1.25rem; } .shield { width:5.5rem; } }
+  main.wrap { padding-top:2.5rem; padding-bottom:1rem; }
+  h2 { margin:0 0 .5rem; font-size:1.5rem; }
+  .pages { list-style:none; margin:0 0 2.75rem; padding:0; }
+  .pages li { padding:1.25rem 0; border-top:1px solid var(--line); }
+  .pages li:last-child { border-bottom:1px solid var(--line); }
+  .pages .title { font-size:1.2rem; font-weight:600; }
+  .pages p { margin:.3rem 0 0; }
+  a { color:var(--accent); text-underline-offset:.15em; }
+  a:hover { text-decoration-thickness:2px; }
+  a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  .tips { margin:0 0 2.5rem; padding-left:1.2rem; }
+  .tips li { margin:.35rem 0; }
+  footer { border-top:1px solid var(--line); padding:1.5rem 0 2.5rem; color:var(--muted); font-size:.95rem; }
+  footer p { margin:0 0 .4rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap masthead">
+    <img class="shield" src="images/fairfield-shield.png" width="300" height="360" alt="Fairfield University shield">
+    <div>
+    <h1>Welcome to the Jmol Pages</h1>
+    <p>These pages let you turn, zoom and explore molecules in three dimensions. They were made for teaching chemistry and biochemistry, and they run in your web browser with nothing to install.</p>
+    <p class="dept">Department of Chemistry &amp; Biochemistry, Fairfield University</p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2>Choose a page</h2>
+  <ul class="pages">
+
+    <li>
+      <a class="title" href="editor.html">Organic Chemistry: Chemical Structures</a>
+      <p>Draw a structure in the 2D editor and view it as a 3D model, or send a 3D model back to the editor.</p>
+    </li>
+
+    <li>
+      <a class="title" href="editor1.html">Organic Chemistry: Chemical Structures (alternate version)</a>
+      <p>The same sketching and 3D viewing tools. Try this one if the first page doesn't load properly.</p>
+    </li>
+
+    <li>
+      <a class="title" href="VSEPR/VSEPR_MAK.html">General Chemistry: VSEPR Structures</a>
+      <p>Compare the electronic and molecular geometries of small molecules using rotating 3D models.</p>
+    </li>
+
+    <li>
+      <a class="title" href="Biochem_I_Jmol.htm">Biochemistry: Protein Structures</a>
+      <p>Load protein structures from the Protein Data Bank and change how they are displayed.
+         <a href="BiochemHandout/Lab%2001_%20Intro%20to%20Jmol%20and%20Molecular%20Modeling.pdf">Lab handout (PDF)</a></p>
+    </li>
+
+    <!-- To add a page, copy this block, paste it above this comment and fill it in:
+    <li>
+      <a class="title" href="FILENAME.html">PAGE TITLE</a>
+      <p>One sentence about what students do on the page.</p>
+    </li>
+    -->
+
+  </ul>
+
+  <h2>Using the models</h2>
+  <ul class="tips">
+    <li><strong>Rotate:</strong> drag the molecule.</li>
+    <li><strong>Zoom:</strong> scroll while the pointer is over the model, or pinch on a touchscreen.</li>
+    <li><strong>Open the menu:</strong> right-click the model, or Ctrl + click on a Mac.</li>
+  </ul>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Models are displayed with <a href="https://jmol.sourceforge.net/">Jmol</a>, a free, open-source molecular viewer.</p>
+    <p><a href="https://www.fairfield.edu/">Fairfield University</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
