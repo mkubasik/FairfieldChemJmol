@@ -1,0 +1,65 @@
+isosurface dorb phase color [x61AD3E][xFF6600] atomicorbital 5 4 4 1 points 5000;
+write isosurface "544_phase.jvxl";
+isosurface * delete;
+
+isosurface dorb phase color [x61AD3E][xFF6600] atomicorbital 5 4 3 1 points 5000;
+write isosurface "543_phase.jvxl";
+isosurface * delete;
+
+isosurface dorb phase color [x61AD3E][xFF6600] atomicorbital 5 4 2 1 points 5000;
+write isosurface "542_phase.jvxl";
+isosurface * delete;
+
+isosurface dorb phase color [x61AD3E][xFF6600] atomicorbital 5 4 1 1 points 5000;
+write isosurface "541_phase.jvxl";
+isosurface * delete;
+
+isosurface dorb phase color [x61AD3E][xFF6600] atomicorbital 5 4 -1 1 points 5000;
+write isosurface "54-1_phase.jvxl";
+isosurface * delete;
+
+isosurface dorb phase color [x61AD3E][xFF6600] atomicorbital 5 4 -2 1 points 5000;
+write isosurface "54-2_phase.jvxl";
+isosurface * delete;
+
+isosurface dorb phase color [x61AD3E][xFF6600] atomicorbital 5 4 -3 1 points 5000;
+write isosurface "54-3_phase.jvxl";
+isosurface * delete;
+
+isosurface dorb phase color [x61AD3E][xFF6600] atomicorbital 5 4 -4 1 points 5000;
+write isosurface "54-4_phase.jvxl";
+isosurface * delete;
+
+
+
+isosurface dorb atomicorbital 5 4 4 1 points 5000 map atomicOrbital 5 4 4 1;
+write isosurface "544_density.jvxl";
+isosurface * delete;
+
+isosurface dorb atomicorbital 5 4 3 1 points 5000 map atomicOrbital 5 4 3 1;
+write isosurface "543_density.jvxl";
+isosurface * delete;
+
+isosurface dorb atomicorbital 5 4 2 1 points 5000 map atomicOrbital 5 4 2 1;
+write isosurface "542_density.jvxl";
+isosurface * delete;
+
+isosurface dorb atomicorbital 5 4 1 1 points 5000 map atomicOrbital 5 4 1 1;
+write isosurface "541_density.jvxl";
+isosurface * delete;
+
+isosurface dorb atomicorbital 5 4 -1 1 points 5000 map atomicOrbital 5 4 -1 1;
+write isosurface "54-1_density.jvxl";
+isosurface * delete;
+
+isosurface dorb atomicorbital 5 4 -2 1 points 5000 map atomicOrbital 5 4 -2 1;
+write isosurface "54-2_density.jvxl";
+isosurface * delete;
+
+isosurface dorb atomicorbital 5 4 -3 1 points 5000 map atomicOrbital 5 4 -3 1;
+write isosurface "54-3_density.jvxl";
+isosurface * delete;
+
+isosurface dorb atomicorbital 5 4 -4 1 points 5000 map atomicOrbital 5 4 -4 1;
+write isosurface "54-4_density.jvxl";
+isosurface * delete;

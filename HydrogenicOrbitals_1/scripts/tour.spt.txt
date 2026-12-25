@@ -1,0 +1,319 @@
+# Interactive Web-Based Pointillist Visualization of Hydrogenic Orbitals Using Jmol
+#
+# Shane P. Tully, Thomas M. Stitt, Robert D. Caldwell, Brian J. Hardock, 
+# Robert M. Hanson, and Przemyslaw Maslak
+#
+# Department of Chemistry, the Pennsylvania State University, University
+# Park, PA 16802, and Department of Chemistry, St. Olaf College, Northfield,
+# MN 55057
+
+#!!!!
+# sound file 1
+
+#!!!!
+
+set background white
+set Boundbox
+set dotscale 3
+zoom 50
+isosurface proton1 color [xFFFFFF] sphere 0.5
+moveto 4.0 { 25 -1000 -11 30.96}  50.0 0.0 0.08  {0.0 0.0 0.0} 10.0 {0.0 0.0 0.0} 0.0 0.0 0.0;
+
+#!!!!!
+
+delay 1.0
+
+axes on
+axes scale @tourAxesScale
+delay 0.2
+set waitForMoveTo off
+
+moveto 9.5 { -580 580 580 120}  70.0 0.0 0.0  {0.0 0.0 0.0} 10.0 {0.0 0.0 0.0} 0.0 0.0 0.0;
+
+
+
+# loop 1 for a shrinking nucleus step = 0.5, # of steps = 9, range 0.4 - 0.05, delay between steps= 0.1
+
+for(var i=.4; i>=.05; i-=.1) {
+    isosurface proton1 color [xFFFFFF] sphere @i
+    delay 0.2
+}
+isosurface hydro1 color [xFFFFFF] sphere 0.05
+delay 0.2
+
+# end of loop 1 
+
+
+
+isosurface proton1 off
+delay 0.1
+
+
+
+#two consequitive loops for adding points in pointillist display
+#loop 2a: step = 2, #of steps = 5, range 1 - 9, delay betwen steps = 0.4
+
+for(var i=1; i<=5; i+=2) {
+    isosurface dots0 phase color [0,0,255] [0,0,255] atomicOrbital @tourN @tourL @tourM 1.0 points @i 5
+    delay 0.4
+}
+isosurface dots0 phase color [0,0,255] [0,0,255] atomicOrbital @tourN @tourL @tourM 1.0 points 10 5
+delay 0.4
+
+#end of loop 2a
+
+
+
+#loop 2b: step(i) = 1, #of steps = 20, range(i) 2 - 21, delay betwen steps = 0.2* #of points= -200+150i-15i^2+i^3
+
+for(var i=2; i<=21; i++) {
+    numPoints = -200 + 150*@i - 15*@i*@i + @i*@i*@i
+    isosurface dots0 phase color [0,0,255] [0,0,255] atomicOrbital @tourN @tourL @tourM 1.0 points @{numPoints} 5
+    delay 0.2;
+}
+#end of loop 2b
+
+
+#!!!!!
+
+rotate y 550.0 11.0
+axes off
+delay 7.0
+
+
+
+#loop 3 to generate radial shells as the shell expand. When written as javaScript, Flot will display matching MC bar plot with the theoretical radial density
+#loop 3: step(i) = 1, #of steps = 17, range(i) 3 - 19.0, delay between steps= 0.1 radius=1-0.5*i+0.1*i^2
+var setupFlotTour = "setupFlotTour()"
+javascript @setupFlotTour
+
+for(var i=3; i<19; i++) {
+   radius = 1 - 0.5*@i + 0.1*@i*@i
+   var flotTourCallback = "flotTourCallback(" + @radius + ")"
+   javascript @flotTourCallback
+   isosurface sph1 color density  atomicOrbital @tourN @tourL @tourM 1.0 POINTS 2000 @radius 5
+   delay 0.2
+}
+
+#end of loop 3
+
+
+
+
+isosurface sph1 off
+
+
+#!!!!!
+
+delay 5
+
+isosurface cone1 color gold color translucent 1.0 resolution 1.2 functionxy = "0.71*(x**2+y**2)**.5"
+isosurface cone2 color gold color translucent 1.0 resolution 1.2 functionxy = "-0.71*(x**2+y**2)**.5"
+
+
+
+#!!!!!
+
+delay 6.0
+
+
+ #!!!!
+
+#loop 4 to generate nodal cones with decreasing translucency
+# step = 0.1, #of steps = 7, range 0.9 - 0.3, delay between steps= 0.6
+
+for(var i=.9; i>=.3; i-=.1) {
+    isosurface cone* color translucent @i
+    delay 0.6             
+}
+
+# end of loop 4
+
+
+#!!!!!
+
+delay 3
+
+
+# phase colored dots replace monochromatic dots
+
+isosurface dots0 off
+isosurface dots1 phase color red blue atomicOrbital @tourN @tourL @tourM 1.0 points 10000 5 
+delay 1.0
+
+
+
+#When converted to java script, plot in Flot matching radial wavefunction R  
+
+# loop 5 to increases the translucency of nodal cones
+# loop 5: step = 0.1, #of steps = 6, range 0.4 - 0.9, delay between steps= 0.6
+
+for(var i=.4; i<=.9; i+=.1) {
+    isosurface cone* color translucent @i
+    delay 0.3
+}
+
+#end of loop 5
+
+
+
+isosurface cone* off
+
+delay 1.0
+set boundBox off
+delay 1.0
+
+#!!!!
+# sound file 2
+
+isosurface skin1 phase color [255,255,255] [255,255,255] color translucent 0.9 cutoff 0.0026 resolution 1 atomicorbital @tourN @tourL @tourM 1.0 
+delay 2.0
+
+
+
+# loop 6 to add color from white to red blue to the translucent boundary surfaces above
+# loop 6: step = 25 #of steps = 10, range 230 - 0 for both colors, delay between steps= 0.3 
+
+color $skin1 phase[255,230,230] [230,230,255] 
+delay 0.3
+color $skin1 phase[255,205,205] [205,205,255] 
+delay 0.3
+color $skin1 phase [255,180,180] [180,180,255] 
+delay 0.3
+color $skin1 phase [255,155,155] [155,155,255]
+delay 0.3
+color $skin1 phase [255,130,130] [130,130,255] 
+delay 0.3
+color $skin1 phase [255,105,105] [105,105,255]
+delay 0.3
+color $skin1 phase [255,80,80] [80,80,255]
+delay 0.3
+color $skin1 phase [255,55,55] [55,55,255] 
+delay 0.3
+color $skin1 phase [255,30,30] [30,30,255] 
+delay 0.3
+color $skin1 phase [255,0,0] [0,0,255]
+
+#end of loop 6 
+
+#!!!!!
+#axes off removed (it is moved to an earlier spot
+# delays adjusted
+
+delay 2.0
+isosurface skin1 slab xz
+delay 4.0
+rotate off
+moveto 6.0 { -670 -221 -709 151.6} 70.0 0.0 0.24 {0.0 0.0 0.0} 10.0 {0.0 0.0 0.0} 0.0 0.24000047 0.0;
+delay 6.0
+isosurface dots1 slab xz
+delay 2.0
+moveto 9.0 { 148 971 186 94.93} 70.0 0.0 0.08  {0.0 0.0 0.0} 10.0 {0.0 0.0 0.0} 0.0 0.0 0.0;
+delay 3.0
+isosurface dots1 off
+
+
+isosurface skin2 phase color [255,0,0] [0,0,255] color translucent 0.9 cutoff 0.0052 resolution 1 atomicorbital @tourN @tourL @tourM 1.0
+isosurface skin2 slab xz
+delay 1.0
+isosurface skin3 phase color [255,0,0] [0,0,255] color translucent 0.9 cutoff 0.0176 resolution 1 atomicorbital @tourN @tourL @tourM 1.0
+isosurface skin3 slab xz
+delay 1.0
+isosurface skin4 phase color [255,0,0] [0,0,255] color translucent 0.9 cutoff 0.0327 resolution 1 atomicorbital @tourN @tourL @tourM 1.0
+isosurface skin4 slab xz
+delay 1.0
+isosurface skin5 phase color [255,0,0] [0,0,255] color translucent 0.9 cutoff 0.0451 resolution 1 atomicorbital @tourN @tourL @tourM 1.0
+isosurface skin5 slab xz
+delay 1.0
+
+
+isosurface cont1 plane xz contour 31 fullplane atomicOrbital @tourN @tourL @tourM 1.0
+
+delay 1.0
+isosurface skin* off
+
+set waitForMoveTo true 
+
+rotate -z 40 10
+delay 1.0
+
+
+
+# loop 7 to scale3D the contour display
+# loop 7: step = 50, #of steps = 7, range 50 - 300, delay between steps= 0.2
+
+for(var i=50; i<=300; i+=50) {
+   isosurface cont2 plane xz contour 31 scale3d @i fullplane atomicOrbital @tourN @tourL @tourM 1.0
+   delay 0.2
+}
+
+#end of loop 7
+
+
+
+rotate off
+moveto 4.0 { -875 -388 -289 164.93}  70.0 0.0 0.24  {0.0 0.0 0.0} 10.0 {0.0 0.0 0.0} 0.0 0.1600041 0.0;
+
+delay 0.2
+
+rotate -y 40 10
+
+isosurface cross1 map plane xz scale3d 300 fullplane color translucent 0.9 atomicOrbital @tourN @tourL @tourM 1.0
+delay 0.4
+
+
+
+# loop 8 to generate scale3D cross-sections with decreasing translucency of the above
+# loop 8: step = 0.1, #of steps = 8, range 0.8 - 0.1, delay between steps= 0.4
+for(var i=.8; i>=.1; i-=.1) {
+   isosurface cross1 color translucent @i
+   delay 0.4
+
+   if(@i == 0.6) {
+      isosurface cont* off  #turning of the contour plot in the middle of the loop 
+   }
+}
+
+#end of loop 8
+
+
+
+rotate off
+moveto 4.0 { 852 379 361 95.08} 70.0 0.0 0.32  {0.0 0.0 0.0} 10.0 {0.0 0.0 0.0} 0.0 0.23999655 0.0;
+delay 0.5
+
+
+
+
+# loop 9 to collapse the scaled3D cross-section to planar cross-section
+# loop 9: step = 50, #of steps = 6, range 250 - 0.0, delay between steps= 0.1
+
+isosurface cross1 map plane xz scale3d 250 fullplane atomicOrbital @tourN @tourL @tourM 1.0
+delay 0.1
+isosurface cross1 map plane xz scale3d 200 fullplane atomicOrbital @tourN @tourL @tourM 1.0
+delay 0.1
+isosurface cross1 map plane xz scale3d 150 fullplane atomicOrbital @tourN @tourL @tourM 1.0
+delay 0.1
+isosurface cross1 map plane xz scale3d 100 fullplane atomicOrbital @tourN @tourL @tourM 1.0
+delay 0.1
+isosurface cross1 map plane xz scale3d 50 fullplane atomicOrbital @tourN @tourL @tourM 1.0
+delay 0.1
+isosurface cross1 map plane xz fullplane atomicOrbital @tourN @tourL @tourM 1.0
+delay 0.1
+
+#end of loop 9
+
+
+
+isosurface mesh1  phase color [255,0,0] [0,0,255] cutoff 0.0026 resolution 1.5 atomicorbital @tourN @tourL @tourM 1.0 mesh nofill
+delay 1.0
+moveto 2.0 { 566 770 -293 136.71} 70.0 0.0 0.4  {0.0 0.0 0.0} 10.0 {0.0 0.0 0.0} 0.0 0.3199986 0.0;
+isosurface cross1 off
+moveto 5.0 { -1000 0 0 90} 70.0 0.0 0.0  {0.0 0.0 0.0} 10.0 {0.0 0.0 0.0} 0.0 0.0 0.0;
+isosurface mesh1 fill
+delay 0.5
+isosurface skin5  phase color [255,0,0] [0,0,255] cutoff 0.0026 resolution 2 atomicorbital @tourN @tourL @tourM 1.0
+isosurface mesh1 off
+delay 1.0
+
+javascript tourFinished()
