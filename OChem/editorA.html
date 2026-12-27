@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Originally based on a template for building web pages with Jmol
+	by Angel Herráez; version 1.3, 2018.09.01
+	Use according to Creative Commons "Attribution-ShareAlike" License,
+	http://creativecommons.org/licenses/by-sa/4.0/
+	Layout rewritten (2024) to a responsive, flexbox-based, mobile/tablet/desktop friendly design.
+-->
+<title>Molecular Editor</title>
+<style type="text/css">
+	:root {
+		--panel-bg: #f2f2f2;
+		--panel-border: #d0d0d0;
+		--accent: #2b6cb0;
+		--gap: 0.75rem;
+	}
+	* { box-sizing: border-box; }
+	html, body {
+		height: 100%;
+		margin: 0;
+		padding: 0;
+		font-family: 'Roboto', 'Segoe UI', Helvetica, Arial, sans-serif;
+		color: #222;
+		background: #ffffff;
+	}
+	body {
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
+	}
+
+	/* Header & footer */
+	#headerPane {
+		flex: 0 0 auto;
+		text-align: center;
+		padding: 0.5rem 1rem;
+	}
+	#headerPane h1 {
+		margin: 0.25rem 0;
+		font-size: clamp(1.1rem, 2.6vw, 1.8rem);
+		font-weight: 500;
+	}
+	#footerPane {
+		flex: 0 0 auto;
+		padding: 0.4rem 1rem;
+		text-align: right;
+		font-size: 0.8rem;
+		border-top: 1px solid var(--panel-border);
+	}
+	#footerPane a { margin-left: 0.75rem; color: var(--accent); text-decoration: none; }
+	#footerPane a:hover { text-decoration: underline; }
+
+	/* Main row: JSME editor (40%) | Jmol viewer (40%) | Jmol console (20%) */
+	#mainPane {
+		flex: 1 1 auto;
+		display: flex;
+		flex-direction: row;
+		gap: var(--gap);
+		padding: 0 var(--gap) var(--gap);
+		min-height: 0;
+	}
+	.panel {
+		background: var(--panel-bg);
+		border: 1px solid var(--panel-border);
+		border-radius: 8px;
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		min-height: 0;
+		overflow: hidden;
+	}
+	/* Visual order (left-to-right, and top-to-bottom when stacked): JSME, Jmol, Console.
+	   This is independent of DOM order, which is constrained by applet script dependencies. */
+	#EditorPane  { flex: 0 0 40%; order: 1; }
+	#JmolPane    { flex: 0 0 40%; order: 2; }
+	#ConsolePane { flex: 0 0 20%; order: 3; }
+
+	.applet-container {
+		position: relative;
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.panel-controls {
+		flex: 0 0 auto;
+		padding: 0.5rem 0.75rem;
+		text-align: center;
+		font-size: 0.85rem;
+		line-height: 1.3;
+		border-top: 1px solid var(--panel-border);
+		background: rgba(255,255,255,0.6);
+	}
+	#ConsolePane .panel-controls { text-align: left; }
+
+	.panel-controls button {
+		cursor: pointer;
+		border: 1px solid var(--accent);
+		background: #fff;
+		color: var(--accent);
+		border-radius: 4px;
+		padding: 0.3rem 0.9rem;
+		margin-bottom: 0.3rem;
+		font-size: 0.9rem;
+	}
+	.panel-controls button:hover { background: var(--accent); color: #fff; }
+
+	/* Tighten up a bit for tablets / small laptops, still a 40:40:20 row */
+	@media (max-width: 900px) {
+		:root { --gap: 0.5rem; }
+	}
+
+	/* Phones: stack the three panels vertically, full width each */
+	@media (max-width: 700px) {
+		html, body { height: auto; }
+		#mainPane {
+			flex-direction: column;
+			overflow-y: auto;
+		}
+		/* Explicit (not min-) height: the JSME/Jmol widgets size themselves to
+		   100% of their container once, and CSS only resolves percentage
+		   heights against an ancestor with a definite (not min/auto) height. */
+		#EditorPane, #JmolPane, #ConsolePane {
+			flex: 0 0 auto;
+			width: 100%;
+			height: 50vh;
+		}
+		#ConsolePane { height: 35vh; }
+	}
+</style>
+
+<script type="text/javascript" src="../jmol/jsmol/JSmol.min.js"></script>
+<script type="text/javascript" src="../jmol/jsmol/js/Jmol2.js"></script>
+<script type="text/javascript" src="../jmol/jsmol/flot/jquery.flot2.js"></script>
+<script type="text/javascript" src="../jmol/jsmol/js/JSmolJME.js"></script>
+<script type="text/javascript" language="javascript" src="../jmol/jsmol/jsme/jsme/jsme.nocache.js"></script>
+<link href='https://fonts.googleapis.com/css?family=Roboto:400,100,300,700,500,900' rel='stylesheet' type='text/css'>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
+
+<script type="text/javascript">
+
+var jmol = "jmol";
+var jme = "jme";
+
+var Info = {
+	width: '100%',
+	height: '100%',
+	color: 'white',
+	use: 'HTML5',
+	addSelectionOptions: true,
+	serverURL: "http://chemapps.stolaf.edu/../jmol/jsmol/php/jsmol.php",
+	disableJ2SLoadMonitor: true,
+	jarPath: "../jmol/jsmol/java",
+	jarFile: "JmolAppletSigned.jar",
+	j2sPath: "../jmol/jsmol/j2s",
+	isSigned: true,
+	script: "set minimizationSteps 1000;console;"
+}
+
+var JMEInfo1 = {
+	use: "HTML5"
+	,visible: true
+	,divId: "jmediv1"
+	,options: "autoez;nocanonize"
+	// width/height intentionally omitted: JSME fills 100% of its parent container
+}
+
+function showSmiles(from3d) {
+	$("#jsmolsmiles").html(jmol._getSmiles("/opensmiles/"));
+	$("#jsmesmiles").html(jme._getSmiles());
+}
+
+// Keep the Jmol 3D canvas crisp after the responsive layout reflows
+// (e.g. window resize, phone/tablet rotation, or stacking breakpoint change).
+window.addEventListener('resize', function () {
+	clearTimeout(window._jmolResizeTimer);
+	window._jmolResizeTimer = setTimeout(function () {
+		if (typeof jmol === 'object' && jmol && jmol._resizeApplet) {
+			Jmol.resizeApplet(jmol, ['100%', '100%']);
+		}
+	}, 150);
+});
+
+</script>
+
+<link rel="icon" type="image/png" href="../images/favicon.png">
+</head>
+
+<body>
+<noscript><p>This page requires JavaScript to run the Jmol viewer and JSME molecular editor.</p></noscript>
+
+<header id="headerPane">
+	<h1>Molecular Sketching and Analysis For Organic Chemistry</h1>
+</header>
+
+<main id="mainPane">
+
+	<!-- NOTE: Jmol (myjmol) must be instantiated before JME, which links to it as
+	     its "linkedApplet". Visual left-to-right order (JSME, Jmol, Console) is
+	     achieved with CSS "order" below, independent of this required DOM order. -->
+	<section id="JmolPane" class="panel">
+		<div class="applet-container">
+			<script>
+				jmol = Jmol.getApplet("myjmol", Info)
+				Jmol.script(myjmol, 'load :isooctane');
+			</script>
+		</div>
+		<div class="panel-controls">
+			<button type="button" onclick="Jmol.show2d(myjmol, true);showSmiles(true)">&larr;</button>
+			<div>Place JSmol rendering into the JavaScript Molecular Editor (at left)</div>
+		</div>
+	</section>
+
+	<section id="EditorPane" class="panel">
+		<div class="applet-container">
+			<script>
+				jme = Jmol.getJMEApplet(jme, JMEInfo1, myjmol);
+			</script>
+			<div id="jmediv1" style="width:100%;height:100%;"></div>
+		</div>
+		<div class="panel-controls">
+			<button type="button" onclick="Jmol.show2d(myjmol, false);showSmiles(false)">&rarr;</button>
+			<div>Place sketch into Jmol (at right)</div>
+		</div>
+	</section>
+
+	<section id="ConsolePane" class="panel">
+		<div class="panel-controls">
+			<script>
+				Jmol.jmolCheckbox(myjmol, "modelKitMode=true", "modelKitMode=false", "Model Kit (Bar at upper left)", false);
+			</script>
+		</div>
+		<div class="applet-container">
+			<div id="myjmol_console" style="width:100%;height:100%;"></div>
+		</div>
+	</section>
+
+</main>
+
+<footer id="footerPane">
+	<a href="http://faculty.fairfield.edu/mkubasik/jmolpages/editor.2018.1.html">Mobile version</a>
+	<a href="http://faculty.fairfield.edu/mkubasik/jmolpages/editor.2018.html">Previous version</a>
+	<a href="http://www.fairfield.edu/chemistry">Department of Chemistry &amp; Biochemistry</a>
+</footer>
+
+</body>
+</html>
