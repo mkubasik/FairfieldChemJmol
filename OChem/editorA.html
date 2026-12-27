@@ -26,7 +26,11 @@
 		color: #222;
 		background: #ffffff;
 	}
-	body {
+	/* IMPORTANT: flex layout lives on #page, not <body>. The embedded JSME
+	   (GWT-compiled) editor widget assumes <body> is a normal block box and
+	   miscalculates its internal icon/popup positions if body is a flex
+	   container, leaving toolbar icons blank or popups positioned off-screen. */
+	#page {
 		display: flex;
 		flex-direction: column;
 		min-height: 100vh;
@@ -192,6 +196,8 @@ window.addEventListener('resize', function () {
 <body>
 <noscript><p>This page requires JavaScript to run the Jmol viewer and JSME molecular editor.</p></noscript>
 
+<div id="page">
+
 <header id="headerPane">
 	<h1>Molecular Sketching and Analysis For Organic Chemistry</h1>
 </header>
@@ -245,6 +251,8 @@ window.addEventListener('resize', function () {
 	<a href="http://faculty.fairfield.edu/mkubasik/jmolpages/editor.2018.html">Previous version</a>
 	<a href="http://www.fairfield.edu/chemistry">Department of Chemistry &amp; Biochemistry</a>
 </footer>
+
+</div> <!--page-->
 
 </body>
 </html>
