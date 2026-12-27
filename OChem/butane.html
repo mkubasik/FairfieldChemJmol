@@ -1,389 +1,434 @@
-<!DOCTYPE HTML>
-<!--
-	Linear by TEMPLATED
-    templated.co @templatedco
-    Released for free under the Creative Commons Attribution 3.0 license (templated.co/license)
--->
-<html>
-	<head>
-		<title>n-butane</title>
-		<meta http-equiv="content-type" content="text/html; charset=utf-8" />
-		<meta name="description" content="" />
-		<meta name="keywords" content="" />
-
-		<script type="text/javascript" src="../jmol/jsmol/JSmol.min.js"></script>
-		<script type="text/javascript" src="../jmol/jsmol/js/Jmol2.js"></script>
-		<script type="text/javascript" src="../jmol/jsmol/flot/jquery.flot2.js"></script>
-		<link href='http://fonts.googleapis.com/css?family=Roboto:400,100,300,700,500,900' rel='stylesheet' type='text/css'>
-	<!--	<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>   -->
-		<script src="js/skel.min.js"></script>
-		<script src="js/skel-panels.min.js"></script>
-		<script src="js/init.js"></script>
-	<noscript>
-
-			<link rel="stylesheet" href="css/skel-noscript.css" >
-			<link rel="stylesheet" href="css/style.css" >
-			<link rel="stylesheet" href="css/style-desktop.css" >
-	</noscript>
-
-				<!--
-			 <link rel="stylesheet" href="../css/skel-noscript.css">
-			 <link rel="stylesheet" href="../css/style.css" >
-			 <link rel="stylesheet" href="../css/style_desktop_mk.css" >
-			 <link rel="stylesheet" href="../css/style-desktop.css" >
-
-		-->
-
-		<style>
-		@media print {
-			.noprint {display:none}
-			.printonly {display:block}
-		}
-		@media screen {
-			.noprint {display:block}
-			.printonly {display:none}
-		}
-		</style>
-
-
-
-
-
-		<script type="text/javascript">
-
-		function roundoff(x,ndec){
-			//round x to ndec decimal places (+) fixed; (-) floating
-			if(x==0)return 0
-			if(ndec==0)return Math.round(x)
-			var neg=(x<0?"-":"")
-			var xs=Math.abs(x)+""
-			var i=(xs.indexOf("E") & xs.indexOf("e"))
-			if(ndec<0 && i<0){
-				var xs=roundoff(Math.abs(x)*1e-100,-ndec)
-				var i=(xs.indexOf("E") & xs.indexOf("e"))
-				var e=(eval(xs.substring(i+1,xs.length))+100)
-				return neg+xs.substring(0,i)+(e!=0?"E"+e:"")
-			}
-			if (i>0) {
-				var s=roundoff(xs.substring(0,i),Math.abs(ndec)-1)+"E"+xs.substring(i+1,xs.length)
-				return neg+s
-			}
-			i=xs.indexOf(".")
-			if (i<0) {
-				xs=xs+"."
-				i=xs.indexOf(".")
-			}
-			xs=xs+"000000000"
-			var s="."+xs.substring(i+1+ndec,xs.length)
-			xs=xs.substring(0,i)+xs.substring(i+1,i+1+ndec)
-			var add1=(xs.charAt(0)=="0")
-			if(add1)xs="1"+xs
-			xs=eval(xs)+Math.round(eval(s))+""
-			if(add1)xs=xs.substring(1,xs.length)
-			xs=xs.substring(0,xs.length-ndec)+"."+xs.substring(xs.length-ndec,xs.length)
-			if(xs.substring(0,1)==".")xs="0"+xs
-			return neg+xs
-		}
-
-		//Jmol._debugCode=true
-
-		modelFile = (document.location.search + "model=").split("model=")[1].split("&")[0]
-		if (!modelFile)modelFile = "data/n-butane_M0001.jxyz; frame ALIGN {C8};moveto /* time, axisAngle */ 1.0 { -955 -237 -176 110.47} /* zoom, translation */  100.0 0.0 0.0  /* center, rotationRadius */ {-0.06835014 4.9948692E-5 0.015650034} 3.9922192 /* navigation center, translation, depth */ {0.0 0.0 0.0} 0.75183785 0.06514825 50.0;"
-		var appletPrintable = (navigator.appName != "Netscape") // Sorry, I don't know how to check for this
-
-		// code that fakes an applet print by creating an image in its place! :)
-
-		function setImage() {
-			if (appletPrintable)return
-			var image = jmolGetPropertyAsString("image")
-			var html = '<img src="data:image/jpeg;base64,'+image+'" />'
-			document.getElementById("imagediv").innerHTML = html
-		}
-
-
-		function doPrintAll() {
-			setImage()
-			window.print()
-		}
-
-
-		$(function () {
-
-			// jQUery document ready function -- replaces body onLoad
-
-			if (!appletPrintable)$("#appletdiv").addClass("noprint")
-
-		})
-
-		var theplot = null  // global, mostly for testing.
-
-
-			//jQuery Flot methods added by BH specifically for Jmol:
-
-			//	thePlot.setData()
-		//		thePlot.getOptions()
-		//		thePlot.getTarget()
-		//		thePlot.setOptions()
-		//		thePlot.setAxes()
-		//		thePlot.setTarget()
-		//		theplot = $.replot(theplot)
-
-			//
-
-
-		// all the methods from here on are callbacks
-
-
-		// Jmol loadStructCallback -- plotEnergies() -- does the plotting
-		// Flot plotClickCallback  -- from clicking on a point on the graph
-		// Flot plotHoverCallback  -- you guessed it!
-		// Jmol animFrameCallback  -- doHighlight() -- highlights that point
-
-
-
-		var data = []
-
-		function plotEnergies(a,b,c,d,e) {
-		if (c == "zapped")return
-		//alert([a,b,c,d,e])
-
-			// loadStructCallback -- does the plotting
-
-			// Just get the data and run the Flot $.plot method
-
-
-			// This is just a trick to allow printing
-
-			setImage()
-
-			data = []
-			var A = []
-			var nplots = 1
-		        Info = jmolGetPropertyAsArray("auxiliaryInfo.models");
-			var modelCount = Info.length
-
-			// Gather the data we want for each model.
-
-			//   Note that Flot allows additional element data other than just x and y -- we use this in the callback.
-			//   We build an array: [x,y,modelnumber,label].
-
-			for (var i = 0; i < modelCount; i++) {
-				var modelnumber = 0 + Info[i].modelNumber
-				var name = Info[i].name
-				var Properties = Info[i].modelProperties
-				var energy = (Properties && Properties.Energy ? parseFloat(Properties.Energy)
-					: Info[i].energy ? parseFloat(Info[i].energy)
-					: parseFloat(name.substring((name.toLowerCase() + " kj").split("kj")[0].lastIndexOf("=") + 1))); //parse the name to pull out the energy
-				var label = (Properties && Properties.Constraint ? Properties.Constraint : 'Model = ' + modelnumber)
-					+ ', Energy = ' + roundoff(energy,1) + ' kJ/mol'
-				A.push([i+1,0 + energy,modelnumber,label])
-			}
-
-
-			// add that data to the array
-
-			data.push(A)
-
-			// select flot options:
-
-			// Note that hoverMode, hoverDelay, and hoverDelayDefault are not in the original Flot package.
-
-
-
-			var options = {
-				lines: { show: true },
-				points: { show: true, color:"#FF0000" },
-				selection: { mode: (nplots == 1 ? "x" : "xy"), hoverMode: (nplots == 1 ? "x" : "xy") },
-				grid: { hoverable: true, clickable: true, hoverDelay: 10, hoverDelayDefault: 10 }
-		        }
-
-			// draw the plot
-
-			theplot = $.plot($("#plotarea"), data, options)
-
-
-
-			// globals for callback
-
-			previousPoint = null
-			item0 = {datapoint:A[0]}
-
-			$("#plotarea").unbind("plothover plotclick", null)
-			$("#plotarea").bind("plothover", plotHoverCallback)
-			$("#plotarea").bind("plotclick", plotClickCallback)
-
-			// execute an initial plotClickCallback:
-
-
-			setTimeout('plotClickCallback(null,null,item0);iamready=true;jmolScript("animation mode palindrome 1 1;animation on")',100)
-
-
-
-		}
-
-		var iamready = false
-
-		function doHighlight(app, modelIndex) {
-			if (!iamready)return
-			theplot.unhighlight(0,-1)
-
-		  modelIndex = 0 + modelIndex // required for JavaScript
-
-			theplot.highlight(0, modelIndex)
-			var label = data[0][modelIndex][3]
-		        setTimeout('jmolScript("set echo top left;echo ' + label+'")',100)
-		}
-
-		var item0
-		var previousPoint = null
-
-		function plotClickCallback(event, pos, item) {
-			// We're getting back  Flot "event" that returns the [x,y,modelIndex,label] point clicked.
-
-			if (!item)return
-			var model = item.datapoint[2]
-			var label = item.datapoint[3]
-			var script = ' model 1.'+model+';font echo 16; set echo top left;echo ' + label
-
-			// It's important to use jmolScriptWait here, otherwise Jmol
-			// will impose a 100 ms wait of its own in processing the script queue.
-
-			jmolScriptWait(script)
-		}
-
-		function plotHoverCallback(event, pos, item) {
-
-			// for hover, we set the "tooltip" div --
-
-			// $("#xxxx") is a jQuery wrapper for a div. $("#xxxx")[0] is the div itself
-
-			if (item) {
-				if (previousPoint != item.datapoint) {
-					$("#tooltip").remove()
-					previousPoint = item.datapoint
-					var y = roundoff(item.datapoint[1],1)
-					var model = item.datapoint[2]
-					var label = "&nbsp;&nbsp;Model "+ model + ", Energy = " + y +" kJ/mol)"
-					showTooltip(item.pageX, item.pageY + 10, label, pos)
-				}
-
-				if (pos.canvasY > 350)plotClickCallback(event, pos, item)
-			} else {
-				$("#tooltip").remove()
-				previousPoint = null
-			}
-		}
-
-		function showTooltip(x, y, contents, pos) {
-
-			// from the plot hover callback -- create the tooltip div and set its content and style
-
-			if (pos.canvasY > 340) y += (340 - pos.canvasY)
-			$('<div id="tooltip">' + contents + '</div>').css( {
-				position: 'absolute',
-				display: 'none',
-				top: y + 5,
-				left: x + 5,
-				border: '1px solid #fdd',
-				padding: '2px',
-				'background-color': '#fee',
-				opacity: 0.80
-				}).appendTo("body").fadeIn(200);
-		}
-
-
-		</script>
-
-	</head>
-	<body>
-
-	<!-- Header -->
-		<div id="header">
-			<div id="nav-wrapper">
-				<!-- Nav -->
-				<nav id="nav">
-					<ul>
-						<li class="active"><a href="http://www.fairfield.edu/chemistry">Department of Chemistry & Biochemistry</a></li>
-						<li><a href="http://www.fairfield.edu">Fairfield University</a></li>
-						<li class="active"><a href="_jmolpages.html">Jmol Pages</a></li>
-					</ul>
-				</nav>
-			</div>
-			<div class="container">
-
-				<!-- Logo -->
-				<div id="logo">
-					<h1><a href="#">n-butane</a></h1>
-					<span class="tag">Rotation about the central C-C bond of n-butane</span>
-				</div>
-			</div>
-		</div>
-	<!-- Header -->
-
-	<!-- Main -->
-		<div id="featured">
-			<div class="container">
-				<div class="row">
-					<section class="6u">
-						<div id="imagediv" class="printonly"></div>
-						<div id="appletdiv" style="width:450;height:470;text-align:center">
-						<script type="text/javascript">
-
-						  Jmol.Info.j2sPath = "../jmol/jsmol/j2s"
-
-							jmolInitialize("java","JmolAppletSigned0.jar")
-							jmolSetAppletColor("lightblue");
-							jmolApplet(450, "set antialiasDisplay;set loadStructCallback 'plotEnergies';set animFrameCallback 'doHighlight'; load " + modelFile);
-
-						</script>
-						</div>
-						animation
-						 <a href='javascript:jmolScript("model first")'>first</a>
-						 <a href='javascript:jmolScript("model prev")'>previous</a>
-						 <a href='javascript:jmolScript("animation mode palindrome 1 1;animation play")'>on</a>
-						 <a href='javascript:jmolScript("animation off")'>off</a>
-						 <a href='javascript:jmolScript("model next")'>next</a>
-						 <a href='javascript:jmolScript("model last")'>last</a>
-						<br>
-					</section>
-
-					<section class="6u">
-						<div id="graphdiv" style="width:450px;height:450px;background-color:lightblue">
-						 <div id="plottitle"></div>
-						 <br>
-						 <div id="plotarea" style="width:450px;height:450px;background-color:lightblue"></div>
-						</div>
-							</div>
-					</section>
-
-
-				</div>
-
-			</div>
-
-
-
-	<!-- /Main -->
-
-
-
-	<!-- Footer -->
-		<div id="footer">
-			<div class="container">
-				<section>
-					<blockquote>&ldquo;Everything that is living can be understood in terms of the jiggling and wiggling of atoms.&rdquo; --Richard Feynman</blockquote>
-				</section>
-			</div>
-		</div>
-	<!-- /Footer -->
-
-	<!-- Copyright -->
-		<div id="copyright">
-			<div class="container">
-				Design: <a href="http://templated.co">TEMPLATED</a>
-			</div>
-		</div>
-
-
-	</body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>n-butane</title>
+<meta name="description" content="Rotation about the central C–C bond of n-butane: interactive 3D model and energy plot.">
+<link rel="icon" href="data/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+
+<script>
+/* ---------- PAGE SETTINGS: normally the only part you need to edit ---------- */
+var PAGE = {
+  jsmolPath: "../jmol/jsmol",            // folder containing JSmol.min.js and j2s
+                                            // (if this changes, change the <script src> below too)
+  dataFolder: "data/",
+  modelFile: "n-butane_M0001.jxyz",
+  // Jmol commands run once the file has loaded (starting orientation and zoom):
+  viewScript: "moveto 0 {-955 -237 -176 110.47} 100.0 0.0 0.0 {-0.06835014 4.9948692E-5 0.015650034} 3.9922192;",
+  framesPerSecond: 10
+};
+/* Any other file in the data folder can be shown with ?model=, for example
+   butane.html?model=cyclohexaneflips.xyz                                          */
+</script>
+<script src="../jmol/jsmol/JSmol.min.js"></script>
+
+<style>
+:root {
+  --ink: #17303d;
+  --muted: #526a76;
+  --line: #c9d9e0;
+  --sky: #add8e6;        /* the "lightblue" of the original page */
+  --sky-pale: #eef6f9;
+  --curve: #1f6f8f;
+  --mark: #d81e1e;
+  --gap: clamp(10px, 2vw, 20px);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; color: var(--ink); background: #fff;
+  font: 400 16px/1.45 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--curve); outline-offset: 2px; }
+
+.wrap {
+  max-width: 1280px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+
+.site-nav { background: var(--ink); color: #fff; font-size: 14px; }
+.site-nav .wrap { display: flex; flex-wrap: wrap; column-gap: 24px; }
+.site-nav a { padding: 11px 0; text-decoration: none; }
+.site-nav a:hover { text-decoration: underline; }
+
+.title { padding-top: clamp(12px, 2.5vw, 26px); padding-bottom: clamp(10px, 1.6vw, 18px); }
+h1 { margin: 0; font-size: clamp(26px, 4vw, 40px); line-height: 1.1; font-weight: 700; }
+.title p { margin: 4px 0 0; color: var(--muted); }
+
+/* Phones and upright tablets: model, controls, plot stacked */
+.stage {
+  display: grid; gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "model" "controls" "plot";
+}
+.model, .plot { position: relative; border-radius: 6px; overflow: hidden; }
+.model { grid-area: model; height: clamp(230px, 40vh, 560px); height: clamp(230px, 40svh, 560px); background: var(--sky); }
+.plot  { grid-area: plot;  height: clamp(210px, 31vh, 440px); height: clamp(210px, 31svh, 440px); background: var(--sky-pale); }
+#viewer { position: absolute; inset: 0; }
+
+/* Desktops and anything held sideways: model beside plot */
+@media (min-width: 1000px), (orientation: landscape) and (min-width: 560px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "model plot" "controls controls";
+  }
+  .model, .plot { height: clamp(260px, calc(100vh - 300px), 620px); height: clamp(260px, calc(100svh - 300px), 620px); }
+}
+/* Phones held sideways: fit model, plot and controls on one screen */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 500px) {
+  .model, .plot { height: max(200px, calc(100vh - 84px)); height: max(200px, calc(100svh - 84px)); }
+}
+
+/* Upright phones: everything on one screen */
+@media (max-width: 600px) and (orientation: portrait) {
+  .site-nav { font-size: 13px; }
+  .site-nav a { padding: 7px 0; }
+  .model { height: clamp(220px, 35vh, 420px); height: clamp(220px, 35svh, 420px); }
+  .plot { height: clamp(200px, 28vh, 340px); height: clamp(200px, 28svh, 340px); }
+}
+
+.controls {
+  grid-area: controls;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 24px;
+}
+.buttons { display: flex; gap: 6px; }
+.buttons button {
+  width: 48px; height: 44px; padding: 0;
+  display: grid; place-items: center;
+  color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 6px;
+  cursor: pointer; touch-action: manipulation;
+}
+.buttons button:hover { background: var(--sky-pale); }
+.buttons #play { width: 60px; color: #fff; background: var(--ink); border-color: var(--ink); }
+.buttons button:disabled { opacity: .45; cursor: default; }
+.buttons svg { width: 20px; height: 20px; fill: currentColor; display: block; }
+.readout { margin: 0; font-variant-numeric: tabular-nums; color: var(--muted); }
+.readout b { color: var(--ink); font-weight: 700; font-size: 1.15em; }
+
+#plot { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+#plot:focus-visible { outline-offset: -3px; }
+#plot text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+#plot .axis-title { fill: var(--ink); font-size: 13px; font-weight: 500; }
+#plot .grid { stroke: #d5e4ea; stroke-width: 1; }
+#plot .curve { fill: none; stroke: var(--curve); stroke-width: 2; stroke-linejoin: round; }
+#plot .pt { fill: #fff; stroke: var(--curve); stroke-width: 1.75; }
+#plot .now-line { stroke: var(--mark); stroke-width: 1; stroke-dasharray: 3 3; }
+#plot .now { fill: var(--mark); stroke: #fff; stroke-width: 2; }
+#tip {
+  position: absolute; left: 0; top: 0; padding: 4px 8px; border-radius: 4px;
+  background: var(--ink); color: #fff; font-size: 13px; white-space: nowrap; pointer-events: none;
+}
+.message {
+  position: absolute; inset: 0; margin: 0; padding: 20px; z-index: 10;
+  display: grid; place-content: center; text-align: center; background: var(--sky);
+}
+[hidden] { display: none !important; }
+
+footer { padding-top: clamp(20px, 4vw, 40px); padding-bottom: max(28px, env(safe-area-inset-bottom)); }
+blockquote { margin: 0; max-width: 60ch; color: var(--muted); }
+
+@media print { .site-nav, .buttons { display: none; } }
+</style>
+</head>
+
+<body>
+<nav class="site-nav" aria-label="Site">
+  <div class="wrap">
+    <a href="https://www.fairfield.edu/chemistry">Department of Chemistry &amp; Biochemistry</a>
+    <a href="https://www.fairfield.edu">Fairfield University</a>
+    <a href="_jmolpages.html">Jmol Pages</a>
+  </div>
+</nav>
+
+<header class="wrap title">
+  <h1>n-Butane</h1>
+  <p>Rotation about the central C–C bond of n-butane</p>
+</header>
+
+<main class="wrap">
+  <div class="stage">
+    <div class="model">
+      <div id="viewer"></div>
+      <p id="message" class="message" role="status">Loading model…</p>
+    </div>
+
+    <div class="controls">
+      <div class="buttons" role="group" aria-label="Animation">
+        <button id="first" disabled aria-label="First frame" title="First"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button>
+        <button id="prev" disabled aria-label="Previous frame" title="Previous"><svg viewBox="0 0 24 24"><path d="M17 5v14L6 12z"/></svg></button>
+        <button id="play" disabled aria-label="Play animation" title="Play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
+        <button id="next" disabled aria-label="Next frame" title="Next"><svg viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg></button>
+        <button id="last" disabled aria-label="Last frame" title="Last"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button>
+      </div>
+      <p id="readout" class="readout"></p>
+    </div>
+
+    <div class="plot">
+      <svg id="plot" role="slider" tabindex="0" aria-label="Frame, selected on the energy plot"></svg>
+      <div id="tip" hidden></div>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap">
+  <blockquote>&ldquo;Everything that is living can be understood in terms of the jiggling and wiggling of atoms.&rdquo; &mdash;Richard Feynman</blockquote>
+</footer>
+
+<script>
+var applet = null;      // the JSmol object
+var frames = [];        // one entry per model: {number, energy, label}
+var current = 0;        // index of the frame on screen
+var playing = false;
+
+function el(id) { return document.getElementById(id); }
+function kj(e) { return (e.toFixed(1) + " kJ/mol").replace("-", "\u2212"); }
+function run(script) { Jmol.script(applet, script); }
+function showMessage(text) { el("message").textContent = text; el("message").hidden = !text; }
+
+/* ---------- which file to show ---------- */
+
+function chooseModel() {
+  var asked = new URLSearchParams(location.search).get("model");
+  // Only plain relative file names are accepted, since this text goes into a Jmol script.
+  if (asked && /^[\w\-]+(\.[\w\-]+)*(\/[\w\-]+(\.[\w\-]+)*)*$/.test(asked)) {
+    return { file: asked.indexOf("/") < 0 ? PAGE.dataFolder + asked : asked, view: "" };
+  }
+  return { file: PAGE.dataFolder + PAGE.modelFile, view: PAGE.viewScript };
+}
+var model = chooseModel();
+
+/* ---------- JSmol ---------- */
+
+function startViewer() {
+  if (!window.Jmol) {
+    showMessage("JSmol could not be loaded from " + PAGE.jsmolPath + ". Check that folder path.");
+    return;
+  }
+  // Check that the data file is reachable first, so a problem gives a clear message.
+  fetch(model.file).then(function (reply) {
+    if (reply.ok) createViewer(); else fileProblem();
+  }, fileProblem);
+}
+
+function fileProblem() {
+  showMessage("Could not load " + model.file + "." + (location.protocol === "file:"
+    ? " Browsers block data files when a page is opened from disk, so view it through a web server."
+    : " Check that the file is in place."));
+}
+
+function createViewer() {
+  Jmol.setDocument(0);
+  applet = Jmol.getApplet("jmolViewer", {
+    use: "HTML5",
+    width: "100%", height: "100%",
+    color: "#add8e6",
+    j2sPath: PAGE.jsmolPath + "/j2s",
+    disableInitialConsole: true,
+    disableJ2SLoadMonitor: true,
+    script: "set antialiasDisplay; set loadStructCallback 'onStructure'; set animFrameCallback 'onFrame';" +
+            "load \"" + model.file + "\"; " + model.view
+  });
+  jQuery("#viewer").html(Jmol.getAppletHtml(applet));   // jQuery is bundled in JSmol.min.js
+}
+
+// Jmol calls this after every load. It reads the energies and draws the plot.
+function onStructure(id, path, fileName, title, error, status) {
+  if (error || status < 0) { fileProblem(); return; }
+  if (fileName === "zapped" || !fileName) return;
+
+  var info = Jmol.getPropertyAsArray(applet, "auxiliaryInfo.models");
+  frames = [];
+  for (var i = 0; i < info.length; i++) {
+    var props = info[i].modelProperties || {};
+    frames.push({
+      number: info[i].modelNumber,
+      energy: readEnergy(info[i], props),
+      label: props.Constraint || "Frame " + (i + 1) + " of " + info.length
+    });
+  }
+  showMessage("");
+  ["first", "prev", "play", "next", "last"].forEach(function (b) { el(b).disabled = false; });
+  drawPlot();
+  showFrame(0);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(play, 100);
+}
+
+// The energy comes from the file's own properties, or else from "... = -21.23787 KJ" in the title line.
+function readEnergy(info, props) {
+  if (props.Energy) return parseFloat(props.Energy);
+  if (info.energy) return parseFloat(info.energy);
+  var beforeKJ = (info.name + " kj").toLowerCase().split("kj")[0];
+  return parseFloat(beforeKJ.substring(beforeKJ.lastIndexOf("=") + 1));
+}
+
+// Jmol calls this whenever the frame changes. While animating it sends -2 - index.
+function onFrame(id, index) {
+  index = Number(index);
+  if (index < -1) index = -2 - index;
+  if (frames[index]) showFrame(index);
+}
+
+/* ---------- animation controls ---------- */
+
+function setPlaying(on) {
+  playing = on;
+  var b = el("play");
+  b.setAttribute("aria-label", on ? "Pause animation" : "Play animation");
+  b.title = on ? "Pause" : "Play";
+  b.querySelector("path").setAttribute("d", on ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M7 4v16l13-8z");
+}
+function play() {
+  setPlaying(true);
+  run("animation fps " + PAGE.framesPerSecond + "; animation mode palindrome 1 1; animation on");
+}
+function pause() { setPlaying(false); run("animation off"); }
+
+function goTo(index) {
+  if (!frames.length) return;
+  index = Math.max(0, Math.min(frames.length - 1, index));
+  if (playing) setPlaying(false);
+  else if (index === current) return;
+  showFrame(index);
+  run("animation off; model 1." + frames[index].number);
+}
+
+el("first").onclick = function () { goTo(0); };
+el("prev").onclick = function () { goTo(current - 1); };
+el("next").onclick = function () { goTo(current + 1); };
+el("last").onclick = function () { goTo(frames.length - 1); };
+el("play").onclick = function () { playing ? pause() : play(); };
+
+/* ---------- energy plot (replaces Flot) ---------- */
+
+var plot = el("plot"), scale = null;
+
+function svg(tag, attrs, text) {
+  var n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (var k in attrs) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  plot.appendChild(n);
+  return n;
+}
+function niceStep(range, count) {
+  var raw = range / count, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  return p * (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10);
+}
+
+function drawPlot() {
+  plot.textContent = "";
+  scale = null;
+  var W = plot.clientWidth, H = plot.clientHeight, n = frames.length;
+  var known = frames.filter(function (f) { return isFinite(f.energy); });
+  if (!known.length || !W || !H) return;
+
+  var lo = Math.min.apply(null, known.map(function (f) { return f.energy; }));
+  var hi = Math.max.apply(null, known.map(function (f) { return f.energy; }));
+  var yStep = niceStep((hi - lo) || 1, Math.max(3, H / 60));
+  var y0 = Math.floor(lo / yStep) * yStep, y1 = Math.ceil(hi / yStep) * yStep;
+  if (y0 === y1) y1 += yStep;
+  var L = 66, R = 18, T = 18, B = 48;
+  scale = {
+    x: function (i) { return L + (n > 1 ? i / (n - 1) : 0.5) * (W - L - R); },
+    y: function (e) { return T + (y1 - e) / (y1 - y0) * (H - T - B); },
+    index: function (px) { return Math.max(0, Math.min(n - 1, Math.round((px - L) / (W - L - R) * (n - 1)))); }
+  };
+
+  var digits = Math.max(0, -Math.floor(Math.log10(yStep)));
+  for (var k = 0; y0 + k * yStep <= y1 + yStep / 1000; k++) {
+    var v = y0 + k * yStep, y = scale.y(v);
+    svg("line", { "class": "grid", x1: L, x2: W - R, y1: y, y2: y });
+    svg("text", { x: L - 9, y: y + 4, "text-anchor": "end" }, v.toFixed(digits).replace("-", "\u2212"));
+  }
+  var xStep = Math.max(1, niceStep(n, Math.max(3, W / 70)));
+  for (var f = 1; f <= n; f = (f === 1 && xStep > 1) ? xStep : f + xStep) {
+    svg("text", { x: scale.x(f - 1), y: H - B + 19, "text-anchor": "middle" }, f);
+  }
+  svg("text", { "class": "axis-title", x: (L + W - R) / 2, y: H - 9, "text-anchor": "middle" }, "Frame");
+  var mid = (T + H - B) / 2;
+  svg("text", { "class": "axis-title", x: 16, y: mid, "text-anchor": "middle", transform: "rotate(-90 16 " + mid + ")" }, "Energy (kJ/mol)");
+
+  var pts = [];
+  frames.forEach(function (fr, i) { if (isFinite(fr.energy)) pts.push(scale.x(i) + "," + scale.y(fr.energy)); });
+  svg("polyline", { "class": "curve", points: pts.join(" ") });
+  var r = W / n < 11 ? 2 : 3.25;
+  frames.forEach(function (fr, i) {
+    if (isFinite(fr.energy)) svg("circle", { "class": "pt", cx: scale.x(i), cy: scale.y(fr.energy), r: r });
+  });
+  scale.line = svg("line", { "class": "now-line", y1: T, y2: H - B });
+  scale.dot = svg("circle", { "class": "now", r: 7 });
+  plot.setAttribute("aria-valuemin", 1);
+  plot.setAttribute("aria-valuemax", n);
+  markFrame();
+}
+
+function markFrame() {
+  var fr = frames[current];
+  if (!scale || !fr) return;
+  var x = scale.x(current), ok = isFinite(fr.energy);
+  scale.line.setAttribute("x1", x);
+  scale.line.setAttribute("x2", x);
+  scale.dot.setAttribute("cx", x);
+  scale.dot.setAttribute("cy", ok ? scale.y(fr.energy) : 0);
+  scale.dot.style.display = ok ? "" : "none";
+  plot.setAttribute("aria-valuenow", current + 1);
+  plot.setAttribute("aria-valuetext", fr.label + (ok ? ", " + kj(fr.energy) : ""));
+}
+
+function showFrame(index) {
+  current = index;
+  var fr = frames[index], b = document.createElement("b");
+  b.textContent = isFinite(fr.energy) ? kj(fr.energy) : "no energy in file";
+  el("readout").textContent = fr.label + "\u2002";
+  el("readout").appendChild(b);
+  markFrame();
+}
+
+/* Mouse: hover for a value, click or drag to choose a frame. Touch: tap or slide sideways. */
+var dragging = false;
+function frameAt(e) { return scale.index(e.clientX - plot.getBoundingClientRect().left); }
+function hideTip() { el("tip").hidden = true; }
+
+plot.addEventListener("pointerdown", function (e) {
+  if (!scale || e.button) return;
+  dragging = true;
+  plot.setPointerCapture(e.pointerId);
+  hideTip();
+  goTo(frameAt(e));
+});
+plot.addEventListener("pointermove", function (e) {
+  if (!scale) return;
+  var i = frameAt(e);
+  if (dragging) { goTo(i); return; }
+  if (e.pointerType !== "mouse" || !isFinite(frames[i].energy)) return;
+  var tip = el("tip"), x = scale.x(i), y = scale.y(frames[i].energy);
+  tip.textContent = "Frame " + (i + 1) + ": " + kj(frames[i].energy);
+  tip.hidden = false;
+  tip.style.left = Math.max(4, Math.min(plot.clientWidth - tip.offsetWidth - 4, x - tip.offsetWidth / 2)) + "px";
+  tip.style.top = (y > 50 ? y - tip.offsetHeight - 12 : y + 14) + "px";
+});
+["pointerup", "pointercancel"].forEach(function (t) { plot.addEventListener(t, function () { dragging = false; }); });
+plot.addEventListener("pointerleave", hideTip);
+plot.addEventListener("keydown", function (e) {
+  var to = { ArrowRight: current + 1, ArrowUp: current + 1, ArrowLeft: current - 1, ArrowDown: current - 1,
+             Home: 0, End: frames.length - 1 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  goTo(to);
+});
+
+/* ---------- keep everything fitted to the screen ---------- */
+
+new ResizeObserver(function () { hideTip(); drawPlot(); }).observe(plot);
+
+startViewer();
+</script>
+</body>
 </html>
