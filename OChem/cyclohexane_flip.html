@@ -254,6 +254,14 @@ function onStructure(id, path, fileName, title, error, status) {
       label: props.Constraint || "Frame " + (i + 1) + " of " + info.length
     });
   }
+
+  // Re-scale so the lowest energy in the file becomes the zero point.
+  var known = frames.filter(function (f) { return isFinite(f.energy); });
+  if (known.length) {
+    var baseline = Math.min.apply(null, known.map(function (f) { return f.energy; }));
+    frames.forEach(function (f) { if (isFinite(f.energy)) f.energy -= baseline; });
+  }
+
   showMessage("");
   ["first", "prev", "play", "next", "last"].forEach(function (b) { el(b).disabled = false; });
   drawPlot();
