@@ -1,0 +1,87 @@
+//obtains phi, psi and omega angles for last frame
+measurements delete
+
+f1=getproperty("filename")
+finalframe=getproperty("modelinfo.modelcount")
+
+select model=@finalframe
+
+select model=@finalframe and oxygen and connected(1,carbon) and not connected(hydrogen) ;  
+carbonylo = {selected}
+
+select  model=@finalframe and carbon and connected({carbonylo});  
+carbonylc = {selected}
+
+select model=@finalframe and  nitrogen and connected({carbonylc})
+amiden={selected}
+
+select model=@finalframe and carbon and connected(3, carbon) and not connected(nitrogen)
+Ph1={selected}
+
+select  model=@finalframe and carbon and not {carbonylc} and connected(({amiden}) or ({carbonylc})) 
+calpha = {selected}
+
+select carbon and connected({Ph1}) and not {calpha}
+Ph2={selected}
+
+select none
+
+backboneall=array()
+amides={amiden}.length
+for (i=1;i<(amides+1);i+=1){
+backboneall|={calpha}[i]
+backboneall|={carbonylc}[i]
+backboneall|={amiden}[i]
+}
+
+//initialize arrays
+angles=""
+
+numangles=amides
+
+numomega_mdangles=amides
+
+print numangles
+
+for (i=0; i<(numangles-1);i+=1){
+
+one  ={backboneall}[(3*@i+1)]
+two  ={backboneall}[(3*@i+2)]
+three={backboneall}[(3*@i+3)]
+four ={backboneall}[(3*@i+4)]
+five ={backboneall}[(3*@i+5)]
+six  ={backboneall}[(3*@i+6)]
+
+angle1=angle(@one, @two, @three, @four)%2
+measure @one @two @three @four
+
+angle2=angle(@two, @three, @four, @five)%2
+measure  @two @three @four @five
+
+angle3=angle(@three, @four, @five, @six)%2
+measure  @three @four @five @six
+
+angles+=one.symbol + "-"+two.symbol+"-"+three.symbol+"-"+four.symbol+"     "
+angles+=""+angle1+"<br> "
+angles+=""+angle2+"<br> "
+angles+=""+angle3+"<br>  "
+
+}
+
+lastomega=angle({calpha}[-1], {carbonylc}[0], {amiden}[0], {calpha}[0])%2
+lastphi=angle({carbonylc}[0], {amiden}[0], {calpha}[0], {Ph1}[1])%2
+lastpsi1=angle({amiden}[0], {calpha}[0], {Ph1}[1], {Ph2}[1])%2
+lastpsi2=angle({amiden}[0], {calpha}[0], {Ph1}[1], {Ph2}[2])%2
+
+measure {calpha}[-1] {carbonylc}[0] {amiden}[0] {calpha}[0];
+measure {carbonylc}[0] {amiden}[0] {calpha}[0] {Ph1}[1];
+measure {amiden}[0] {calpha}[0] {Ph1}[1] {Ph2}[1];
+measure {amiden}[0] {calpha}[0] {Ph1}[1] {Ph2}[2];
+
+angles+=""+{calpha}[-1].symbol + "-"+{carbonylc}[0].symbol+"-"+{amiden}[0].symbol+"-"+{calpha}[0].symbol
+angles+=""+ lastomega+"<br>  "+lastphi+"<br>  "+lastpsi1+"<br>  "+lastpsi2;
+
+//show measurements
+
+
+

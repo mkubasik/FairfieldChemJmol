@@ -1,0 +1,2 @@
+nummodels=getproperty("modelinfo.modelcount")
+numatoms=getproperty("modelinfo.models[1].atomcount")

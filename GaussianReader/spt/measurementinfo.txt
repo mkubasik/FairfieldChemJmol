@@ -1,0 +1,462 @@
+$ x6=getproperty("measurementinfo")
+$ show x6
+x6 = [ { "atoms":[ { "_ipt":7334,"atomno":9,"coord":{2.92638 1.585747 -0.940535},"info":"C9/100 #9" },{ "_ipt":7335,"atomno":10,"coord":{2.045324 0.897826 -1.430173},"info":"O10/100 #10" } ],"count":2,"index":0,"strMeasurement":"0.122 nm","type":"distance","value":1.2203442 },{ "atoms":[ { "_ipt":7338,"atomno":13,"coord":{0.47083998 1.996542 0.800113},"info":"C13/100 #13" },{ "_ipt":7339,"atomno":14,"coord":{-0.748403 2.076126 0.677993},"info":"O14/100 #14" } ],"count":2,"index":1,"strMeasurement":"0.123 nm","type":"distance","value":1.2279253 },{ "atoms":[ { "_ipt":7342,"atomno":17,"coord":{-0.482107 -0.910711 1.114459},"info":"C17/100 #17" },{ "_ipt":7343,"atomno":18,"coord":{-1.380578 -1.621382 1.545097},"info":"O18/100 #18" } ],"count":2,"index":2,"strMeasurement":"0.122 nm","type":"distance","value":1.223827 },{ "atoms":[ { "_ipt":7346,"atomno":21,"coord":{-2.439393 -1.059913 -1.173758},"info":"C21/100 #21" },{ "_ipt":7347,"atomno":22,"coord":{-3.325114 -1.8212171 -1.545651},"info":"O22/100 #22" } ],"count":2,"index":3,"strMeasurement":"0.123 nm","type":"distance","value":1.2257202 } ]
+$ print x6
+	{
+		atoms	:
+		[
+			{
+				_ipt	:	7334
+				atomno	:	9
+				coord	:	{2.92638 1.585747 -0.940535}
+				info	:	"C9/100 #9"
+			}
+			{
+				_ipt	:	7335
+				atomno	:	10
+				coord	:	{2.045324 0.897826 -1.430173}
+				info	:	"O10/100 #10"
+			}
+		]
+		count	:	2
+		index	:	0
+		strMeasurement	:	"0.122 nm"
+		type	:	"distance"
+		value	:	1.2203442
+	}
+	{
+		atoms	:
+		[
+			{
+				_ipt	:	7338
+				atomno	:	13
+				coord	:	{0.47083998 1.996542 0.800113}
+				info	:	"C13/100 #13"
+			}
+			{
+				_ipt	:	7339
+				atomno	:	14
+				coord	:	{-0.748403 2.076126 0.677993}
+				info	:	"O14/100 #14"
+			}
+		]
+		count	:	2
+		index	:	1
+		strMeasurement	:	"0.123 nm"
+		type	:	"distance"
+		value	:	1.2279253
+	}
+	{
+		atoms	:
+		[
+			{
+				_ipt	:	7342
+				atomno	:	17
+				coord	:	{-0.482107 -0.910711 1.114459}
+				info	:	"C17/100 #17"
+			}
+			{
+				_ipt	:	7343
+				atomno	:	18
+				coord	:	{-1.380578 -1.621382 1.545097}
+				info	:	"O18/100 #18"
+			}
+		]
+		count	:	2
+		index	:	2
+		strMeasurement	:	"0.122 nm"
+		type	:	"distance"
+		value	:	1.223827
+	}
+	{
+		atoms	:
+		[
+			{
+				_ipt	:	7346
+				atomno	:	21
+				coord	:	{-2.439393 -1.059913 -1.173758}
+				info	:	"C21/100 #21"
+			}
+			{
+				_ipt	:	7347
+				atomno	:	22
+				coord	:	{-3.325114 -1.8212171 -1.545651}
+				info	:	"O22/100 #22"
+			}
+		]
+		count	:	2
+		index	:	3
+		strMeasurement	:	"0.123 nm"
+		type	:	"distance"
+		value	:	1.2257202
+	}
+
+$ x6=getproperty("measurementinfo.value")
+$ show x6
+x6 = [ 1.2203442,1.2279253,1.223827,1.2257202 ]
+$ print x6
+1.2203442
+1.2279253
+1.223827
+1.2257202
+
+$ x6=getproperty("measurementinfo.strMeasurement")
+$ print x6
+0.122 nm
+0.123 nm
+0.122 nm
+0.123 nm
+
+$ x6=getproperty("measurementinfo.strMeasurement[2]")
+$ print x6
+0.122 nm
+0.123 nm
+0.122 nm
+0.123 nm
+
+$ print x6[2]
+0.123 nm
+N15/245 #15 1.088349 0.999059 1.461861
+C16/245 #16 0.398365 -0.121414 2.10546
+C17/245 #17 -0.482107 -0.910711 1.114459
+N19/245 #19 -0.173509 -0.813932 -0.19811
+
+22.4 °
+$ x6=getproperty("measurementinfo.strMeasurement")
+$ print x6
+0.122 nm
+0.123 nm
+0.122 nm
+0.123 nm
+22.4 °
+
+$ x6=getproperty("measurementinfo")
+$ print x6
+	{
+		atoms	:
+		[
+			{
+				_ipt	:	7334
+				atomno	:	9
+				coord	:	{2.92638 1.585747 -0.940535}
+				info	:	"C9/100 #9"
+			}
+			{
+				_ipt	:	7335
+				atomno	:	10
+				coord	:	{2.045324 0.897826 -1.430173}
+				info	:	"O10/100 #10"
+			}
+		]
+		count	:	2
+		index	:	0
+		strMeasurement	:	"0.122 nm"
+		type	:	"distance"
+		value	:	1.2203442
+	}
+	{
+		atoms	:
+		[
+			{
+				_ipt	:	7338
+				atomno	:	13
+				coord	:	{0.47083998 1.996542 0.800113}
+				info	:	"C13/100 #13"
+			}
+			{
+				_ipt	:	7339
+				atomno	:	14
+				coord	:	{-0.748403 2.076126 0.677993}
+				info	:	"O14/100 #14"
+			}
+		]
+		count	:	2
+		index	:	1
+		strMeasurement	:	"0.123 nm"
+		type	:	"distance"
+		value	:	1.2279253
+	}
+	{
+		atoms	:
+		[
+			{
+				_ipt	:	7342
+				atomno	:	17
+				coord	:	{-0.482107 -0.910711 1.114459}
+				info	:	"C17/100 #17"
+			}
+			{
+				_ipt	:	7343
+				atomno	:	18
+				coord	:	{-1.380578 -1.621382 1.545097}
+				info	:	"O18/100 #18"
+			}
+		]
+		count	:	2
+		index	:	2
+		strMeasurement	:	"0.122 nm"
+		type	:	"distance"
+		value	:	1.223827
+	}
+	{
+		atoms	:
+		[
+			{
+				_ipt	:	7346
+				atomno	:	21
+				coord	:	{-2.439393 -1.059913 -1.173758}
+				info	:	"C21/100 #21"
+			}
+			{
+				_ipt	:	7347
+				atomno	:	22
+				coord	:	{-3.325114 -1.8212171 -1.545651}
+				info	:	"O22/100 #22"
+			}
+		]
+		count	:	2
+		index	:	3
+		strMeasurement	:	"0.123 nm"
+		type	:	"distance"
+		value	:	1.2257202
+	}
+	{
+		atoms	:
+		[
+			{
+				_ipt	:	18070
+				atomno	:	15
+				coord	:	{1.088349 0.999059 1.461861}
+				info	:	"N15/245 #15"
+			}
+			{
+				_ipt	:	18071
+				atomno	:	16
+				coord	:	{0.398365 -0.121414 2.10546}
+				info	:	"C16/245 #16"
+			}
+			{
+				_ipt	:	18072
+				atomno	:	17
+				coord	:	{-0.482107 -0.910711 1.114459}
+				info	:	"C17/245 #17"
+			}
+			{
+				_ipt	:	18074
+				atomno	:	19
+				coord	:	{-0.173509 -0.813932 -0.19811}
+				info	:	"N19/245 #19"
+			}
+		]
+		count	:	4
+		index	:	4
+		strMeasurement	:	"22.4 \u00b0"
+		type	:	"dihedral"
+		value	:	22.390944
+	}
+
+$ x6=getproperty("measurementinfo.atoms.info[2]")
+$ print x6
+	[
+		C9/100 #9
+		O10/100 #10
+	]
+	[
+		C13/100 #13
+		O14/100 #14
+	]
+	[
+		C17/100 #17
+		O18/100 #18
+	]
+	[
+		C21/100 #21
+		O22/100 #22
+	]
+	[
+		N15/245 #15
+		C16/245 #16
+		C17/245 #17
+		N19/245 #19
+	]
+
+$ x6=getproperty("measurementinfo.atoms.info")
+$ print x6
+	[
+		C9/100 #9
+		O10/100 #10
+	]
+	[
+		C13/100 #13
+		O14/100 #14
+	]
+	[
+		C17/100 #17
+		O18/100 #18
+	]
+	[
+		C21/100 #21
+		O22/100 #22
+	]
+	[
+		N15/245 #15
+		C16/245 #16
+		C17/245 #17
+		N19/245 #19
+	]
+
+$ x6=getproperty("measurementinfo[2].atoms.info")
+$ print x6
+C13/100 #13
+O14/100 #14
+
+$ x6=getproperty("measurementinfo[2].atoms[1].info")
+$ print x6
+C13/100 #13
+$ x6=getproperty("measurementinfo")
+$ print x6
+	{
+		atoms	:
+		[
+			{
+				_ipt	:	7334
+				atomno	:	9
+				coord	:	{2.92638 1.585747 -0.940535}
+				info	:	"C9/100 #9"
+			}
+			{
+				_ipt	:	7335
+				atomno	:	10
+				coord	:	{2.045324 0.897826 -1.430173}
+				info	:	"O10/100 #10"
+			}
+		]
+		count	:	2
+		index	:	0
+		strMeasurement	:	"0.122 nm"
+		type	:	"distance"
+		value	:	1.2203442
+	}
+	{
+		atoms	:
+		[
+			{
+				_ipt	:	7338
+				atomno	:	13
+				coord	:	{0.47083998 1.996542 0.800113}
+				info	:	"C13/100 #13"
+			}
+			{
+				_ipt	:	7339
+				atomno	:	14
+				coord	:	{-0.748403 2.076126 0.677993}
+				info	:	"O14/100 #14"
+			}
+		]
+		count	:	2
+		index	:	1
+		strMeasurement	:	"0.123 nm"
+		type	:	"distance"
+		value	:	1.2279253
+	}
+	{
+		atoms	:
+		[
+			{
+				_ipt	:	7342
+				atomno	:	17
+				coord	:	{-0.482107 -0.910711 1.114459}
+				info	:	"C17/100 #17"
+			}
+			{
+				_ipt	:	7343
+				atomno	:	18
+				coord	:	{-1.380578 -1.621382 1.545097}
+				info	:	"O18/100 #18"
+			}
+		]
+		count	:	2
+		index	:	2
+		strMeasurement	:	"0.122 nm"
+		type	:	"distance"
+		value	:	1.223827
+	}
+	{
+		atoms	:
+		[
+			{
+				_ipt	:	7346
+				atomno	:	21
+				coord	:	{-2.439393 -1.059913 -1.173758}
+				info	:	"C21/100 #21"
+			}
+			{
+				_ipt	:	7347
+				atomno	:	22
+				coord	:	{-3.325114 -1.8212171 -1.545651}
+				info	:	"O22/100 #22"
+			}
+		]
+		count	:	2
+		index	:	3
+		strMeasurement	:	"0.123 nm"
+		type	:	"distance"
+		value	:	1.2257202
+	}
+	{
+		atoms	:
+		[
+			{
+				_ipt	:	18070
+				atomno	:	15
+				coord	:	{1.088349 0.999059 1.461861}
+				info	:	"N15/245 #15"
+			}
+			{
+				_ipt	:	18071
+				atomno	:	16
+				coord	:	{0.398365 -0.121414 2.10546}
+				info	:	"C16/245 #16"
+			}
+			{
+				_ipt	:	18072
+				atomno	:	17
+				coord	:	{-0.482107 -0.910711 1.114459}
+				info	:	"C17/245 #17"
+			}
+			{
+				_ipt	:	18074
+				atomno	:	19
+				coord	:	{-0.173509 -0.813932 -0.19811}
+				info	:	"N19/245 #19"
+			}
+		]
+		count	:	4
+		index	:	4
+		strMeasurement	:	"22.4 \u00b0"
+		type	:	"dihedral"
+		value	:	22.390944
+	}
+
+$ x6=getproperty("measurementinfo.type")
+$ print x6
+distance
+distance
+distance
+distance
+dihedral
+
+$ x6=getproperty("measurementinfo[1].atoms[2]")
+$ print x6
+{
+	_ipt	:	7335
+	atomno	:	10
+	coord	:	{2.045324 0.897826 -1.430173}
+	info	:	"O10/100 #10"
+}
+$ x6=getproperty("measurementinfo[1].atoms[2].atomno")
+$ print x6
+10
+C2/245 #2 4.331292 -3.161334 0.849532
+C2/245 #2 4.331292 -3.161334 0.849532
+C2/245 #2 4.331292 -3.161334 0.849532

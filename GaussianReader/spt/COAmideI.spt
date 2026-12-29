@@ -1,0 +1,32 @@
+#find total number of models
+#find total number of polar H atoms
+#number of NH/OH modes = number of polar H atoms
+nummodels=getproperty("modelinfo.modelcount")
+numatoms=getproperty("modelinfo.models[1].atomcount")
+nummodes=3*numatoms-6
+emin=nummodels-nummodes
+#
+define ~AllH hydrogen and model=@emin
+define ~PolarH hydrogen and not connected(carbon) and model=@emin
+define ~carbonylC carbon and connected(3) and connected(oxygen) and model=@emin
+define ~carbonylO oxygen and connected(1) and connected(carbon) and model=@emin
+XHModeCount={~PolarH}.size
+HModeCount={~AllH}.size
+COModeCount={~carbonylC}.size
+FirstCOMode=nummodels-HModeCount-COModeCount
+
+Frequencies=getproperty("modelinfo.models.modelproperties.frequency")
+Intensities=getproperty("modelinfo.models.modelproperties.IRIntensity")
+
+VarA=FirstCOMode+1
+VarB=FirstCOMode+COModeCount+1
+
+
+COfreqint=""
+for (i=VarA;i<VarB;i+=1){
+freq=Frequencies[i]
+freq=freq[1][7]
+int=Intensities[i]
+int=int[1][-10]
+COfreqint=COfreqint+ freq+ "     "+int+"\r"
+}

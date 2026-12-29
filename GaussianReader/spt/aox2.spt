@@ -1,0 +1,10 @@
+Zap;
+load inline "1 /n/n H 0.00 0.00 0.00 /n H";
+points1 = 2*points_1
+isosurface atomicorbital @n @m @ml points @points1;
+color isosurface phase red blue;
+set echo top left;
+echotext="n= "+@n+", l= "+@m + ", ml= "+@ml;
+echo @echotext;
+axes on;
+spin on;

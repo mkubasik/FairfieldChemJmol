@@ -1,0 +1,2 @@
+for (var i=1;i<({~carbonylC}.size); i+=1){connect {(~carbonylC)[i]} {(~carbonylO)[i]} double};
+for (var i=1;i<({~benzeneC}.size); i+=2){connect {(~benzeneC)[i]} {(~benzeneC)[i+1]} double};

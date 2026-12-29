@@ -1,0 +1,18 @@
+set echo off
+nummodels=getproperty("modelinfo.modelcount")
+numatoms=getproperty("modelinfo.models[1].atomcount")
+
+gettext="modelinfo.models["+nummodels+"].vibvectors"
+vibvector=getproperty(gettext)
+nummodes=3*numatoms-6
+//emin=@nummodels
+emin=nummodels-nummodes
+if (vibvector="false") {
+  emin=@nummodels
+} 
+model @emin
+set echo bottom left;font echo 14 serif bold;color echo red
+modelname=getproperty("modelinfo.models["+@emin+"].name")
+filename=getproperty(“filename”)
+echoscript=filename+”     “+modelname
+echo @echoscript

@@ -1,0 +1,218 @@
+
+<html>
+<head>
+<meta charset="utf-8">
+<title>Visualization of Gaussian 09 Output</title>
+<script type="text/javascript" src="../jmol148/jsmol/JSmol.min.js"></script>
+<script src="../jmol148/jsmol/js/Jmol2.js"></script>
+
+<script type="text/javascript">
+
+
+var jmolApplet0; // set up in HTML table, below
+
+// logic is set by indicating order of USE -- default is HTML5 for this test page, though
+var use = "HTML5" // JAVA HTML5 WEBGL IMAGE  are all otions
+var s = document.location.search;
+
+// Developers: The debugCode flag is checked in j2s/core/core.z.js,
+// and, if TRUE, skips loading the core methods, forcing those
+// to be read from their individual directories. Set this
+// true if you want to do some code debugging by inserting
+// System.out.println, document.title, or alert commands
+// anywhere in the Java or Jmol code.
+
+Jmol.debugCode = (s.indexOf("debugcode") >= 0);
+
+jmol_isReady = function(applet) {
+	document.title = (applet._id + " is ready")
+	Jmol._getElement(applet, "appletdiv").style.border="1px solid blue"
+}
+
+var loadscript="zap;load data/caffeine.mol;spin x on;background black;"
+
+
+var Info = {
+	width: 600,
+	height: 600,
+	debug: false,
+	color: "0xFFFFFF",
+	addSelectionOptions: false,
+	serverURL:"http://faculty.fairfield.edu/mkubasik/jmol148/jsmol/php/jsmol.php",
+	use: "HTML5",
+	j2sPath: "../jmol148/jsmol/j2s",
+	readyFunction: jmol_isReady,
+	script:  "set antialiasDisplay;load data/caffeine.mol;spin x on;background black;",
+	//jarPath: "java",
+	jarFile: "JmolAppletSigned.jar",
+	isSigned: true,
+	disableJ2SLoadMonitor: true,
+  disableInitialConsole: true,
+  allowJavaScript: true
+}
+
+</script>
+<script>
+function loadGaussianFile(){
+Jmol.script(jmolApplet0,"load ? 0;script spt/allmodels.spt");
+//var blanks=Jmol.getPropertyAsArray(jmolApplet0,"fileName")
+//alert (blanks)
+document.getElementById("modelslist").innerHTML = " "
+}
+</script>
+<script>
+function loadModels100(){
+var s1 = "ten"
+document.getElementById("modelslist").innerHTML = s1
+}
+</script>
+
+
+<script>
+function loadModels(){
+var nummodels=Jmol.getPropertyAsArray(jmolApplet0,"variableInfo.nummodels");
+var framenames=Jmol.getPropertyAsArray(jmolApplet0,"modelinfo.models.name");
+//var s="<select id=vib onchange='showFrame(value)' onkeypress='showFrame()'><option value='" + nummodels+"'>Energy Minimized Model</option>";
+var s="<select id=vib onchange='showFrame(value)' onkeypress='showFrame()'><option value='" + "1" +"'>Select a Model </option>";
+var VarA=0
+var VarB=(nummodels)
+for(var i=VarA;i<VarB;i++){
+	var framefreq=framenames[i]
+  s+="<option value='"+(i+1)+"'>"+ " " + framenames[i]+ "  "+ " Model "+(i+1)+"</option>"
+  }
+ s+="</select>"
+ alert(s)
+ document.getElementById("modelslist").innerHTML = s
+}
+</script>
+
+<script>
+function showFrame(i){
+ if(arguments.length == 0){
+    setTimeout("showFrame(-1)",100)
+    return
+ }
+
+ Jmol.script(jmolApplet0,'model '+ i)
+ Jmol.script(jmolApplet0, 'set echo off; set echo top left;echo @_modelname')
+}
+</script>
+
+</head>
+<body>
+<center>
+<table width=1200 cellpadding=10 border=3>
+<tr><td  colspan =4 style="font-size:16pt">
+<center>
+Visualization of Gaussian Output
+<br />
+</center>
+</td>
+</tr>
+
+<tr><td colspan =3 valign="top" align="center">
+
+<script>
+
+// note that the variable name MUST match the first parameter in quotes
+
+jmolApplet0 = Jmol.getApplet("jmolApplet0", Info)
+
+</script>
+<script>
+Jmol.setButtonCss(null,"style='width:100px'")
+jmolButton("console")
+</script>
+
+</td>
+
+<td  colspan =1 style="font-size:16pt">
+<button type="button" onclick="javascript:loadGaussianFile()">Load New File (Gaussian Files)</button>
+   <script>
+   Jmol.setButtonCss(null,"style='width:180px'")
+
+   </script>
+   <br />
+    <br />
+
+   <br>
+   <br>
+   <script>
+   Jmol.jmolButton(jmolApplet0,"script spt/framenext.spt", "Show Next Model");
+   </script>
+   <br/>
+   <script>
+   Jmol.jmolButton(jmolApplet0,"script spt/frameprev.spt", "Show Previous Model");
+   </script>
+      <br />
+	<br>
+
+    <script>
+
+   Jmol.jmolButton(jmolApplet0,"measurements delete", "Clear Measurements");
+   </script>
+     <br>
+     <br>
+	</div>
+
+
+	<div id="DivVarA"> </div>
+	<div id="DivVarB"> </div>
+	<div id="DivFrameOne"></div>
+
+
+
+
+<div id="freqDiv1"><a href="javascript:loadModels()">Models</a> &nbsp;
+<div id="modelslist"> </div>
+
+	<br>
+
+			 <script>
+   Jmol.jmolCheckbox(jmolApplet0,"vibration on","vibration off","Vibration On (If available)", false);
+   </script>
+   <br>
+   <div id="FrequenciesAndIntensities"> </div>
+   <br>
+
+
+	<br>
+
+<script>
+   Jmol.jmolCheckbox(jmolApplet0,"spin x","spin off","Spin", false);
+   </script>
+   <br />
+
+   <br />
+      <script>
+   Jmol.jmolCheckbox(jmolApplet0,"Axes on","Axes off","Axes", false);
+   </script>
+   <br />
+      <br />
+   <script>
+   Jmol.jmolCheckbox(jmolApplet0,"hide hydrogen and connected(carbon)","display all","Hide non-polar hydrogen atoms");
+   </script>
+   <br />
+    <br />
+   <script>
+   Jmol.jmolCheckbox(jmolApplet0,"background black","background white","Black background");
+   </script>
+     <br />
+   <br />
+
+     <script>
+
+   Jmol.jmolButton(jmolApplet0,"script ?", "Load a script");
+   </script>
+
+	</td>
+
+</tr>
+
+</table>
+
+<br /><br />
+
+
+</body>
+</html>

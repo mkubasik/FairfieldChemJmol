@@ -1,0 +1,9 @@
+#find total number of models
+#find total number of modes
+nummodels=getproperty("modelinfo.modelcount")
+numatoms=getproperty("modelinfo.models[1].atomcount")
+nummodes=3*numatoms-6
+emin=nummodels-nummodes
+
+spin on
+

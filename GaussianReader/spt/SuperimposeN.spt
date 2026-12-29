@@ -1,0 +1,12 @@
+a={molecule=1} 
+x={molecule=2}
+y={molecule=3}
+z={molecule=4}
+
+compare {x} {a} SUBSET {Nitrogen} ROTATE TRANSLATE 2.0
+
+
+compare {y} {a} SUBSET {Nitrogen} ROTATE TRANSLATE 2.0
+
+
+compare {z} {a} SUBSET {Nitrogen} ROTATE TRANSLATE 2.0

@@ -1,0 +1,17 @@
+Zap;
+load inline "1 /n/n H 0.00 0.00 0.00 /n H";
+n_init = prompt("What is the value of n?",1);
+m_init= prompt("What is the value of m?",0);
+ml_init= prompt("What is the value of ml?",0);
+points_1 = prompt("How many points would you like to plot?", 30000);
+n=1*n_init;
+m=1*m_init;
+ml=1*ml_init;
+points1 = 1*points_1 
+isosurface atomicorbital @n @m @ml points @points1;
+color isosurface phase red blue;
+set echo top left;
+echotext="n= "+@n+", l= "+@m + ", ml= "+@ml;
+echo @echotext;
+axes on;
+spin on;
