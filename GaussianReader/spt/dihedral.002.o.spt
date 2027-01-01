@@ -1,0 +1,59 @@
+#clear all measurements
+measurements delete
+
+#locate energy minimized structure
+#emin=100
+nummodels=getproperty("modelinfo.modelcount”);
+numatoms=getproperty("modelinfo.models[1].atomcount”);
+nummodes=3*numatoms-6;
+emin=nummodels-nummodes
+define ~carbonylC carbon and connected(3) and connected(oxygen) and model=@emin
+define ~carbonylO oxygen and connected(1) and connected(carbon) and model=@emin
+define ~alphacarbon carbon and connected(4) and connected(~carbonylC)
+define ~AmideN nitrogen and connected(3) and connected(~carbonylC)
+define ~quatC carbon and connected(3) and connected(3,carbon) and model=@emin
+define ~OrthoAromC carbon and connected(3) and connected(~quatC) 
+define ~BenzylC carbon and connected(4) and connected(~quatC) 
+define ~BenzylO oxygen and connected(~BenzylC)
+
+print {~carbonylC}.size
+print {~carbonylO}.size
+print {~quatC}.size
+all1={~carbonylC}.size
+print all1
+
+print {~benzylO}.size
+print {~benzylC}.size
+print {~OrthoAromC}.size
+print {~quatC}.size
+
+measure ({{~OrthoAromC}[2]}) ({~quatC}) ({~benzylC}) ({~benzylO})
+measure ({{~OrthoAromC}[1]}) ({~quatC}) ({~benzylC}) ({~benzylO})
+measure ({~quatC}) ({~benzylC}) ({~benzylO}) ({{~CarbonylC}[1]})
+measure  ({~benzylC}) ({~benzylO}) ({{~CarbonylC}[1]})  ({{~AmideN}[1]})
+measure   ({~benzylO}) ({{~CarbonylC}[1]})  ({{~AmideN}[1]}) ({{~AlphaCarbon}[1]})
+
+for(i=1; i<{~CarbonylC}.size;i+=1){
+measure   ({{~CarbonylC}[i]})  ({{~AmideN}[i]}) ({{~AlphaCarbon}[i]}) ({{~CarbonylC}[i+1]})
+measure   ({{~AmideN}[i]}) ({{~AlphaCarbon}[i]}) ({{~CarbonylC}[i+1]})  ({{~AmideN}[i+1]})
+measure   ({{~AlphaCarbon}[i]}) ({{~CarbonylC}[i+1]})  ({{~AmideN}[i+1]})   ({{~AlphaCarbon}[i+1]})
+}
+
+print last
+define ~esterO oxygen and connected(2) and connected({~CarbonylC}[@last])
+
+measure ({{~AmideN}[last-1]})   ({{~AlphaCarbon}[last-1]}) ({{~CarbonylC}[last]})  ({~esterO})
+
+model @emin
+set echo off
+set echo bottom left;font echo 14 serif bold;color echo white
+modelname=_modelname
+filename=getproperty(“filename”)
+echoscript=filename+”     “+modelname
+echo @echoscript
+
+PMeasall=getproperty("measurementinfo.value")
+
+dihed="stringnull"
+
+measurementstring=dihed

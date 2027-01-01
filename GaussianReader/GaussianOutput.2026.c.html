@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visualization of Gaussian Output</title>
+
+<style>
+  :root {
+    --ink: #1c2b33;
+    --ink-soft: #566871;
+    --panel: #f3f6f7;
+    --surface: #ffffff;
+    --line: #cfd9dd;
+    --accent: #0b6673;
+    --accent-dark: #084d57;
+    --dark: #10191e;
+    --dark-raised: #1c2930;
+    --dark-line: #34444d;
+    --dark-ink: #dde7ea;
+    --dark-soft: #9db0b8;
+    --sans: "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --mono: Consolas, Menlo, "DejaVu Sans Mono", "Courier New", monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex;
+    flex-direction: column;
+    font: 16px/1.4 var(--sans);
+    color: var(--ink);
+    background: var(--panel);
+  }
+
+  header {
+    flex: none;
+    padding: 12px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  h1 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.25; }
+
+  /* ---- The 65:35 split. Change the two numbers here to adjust it. ---- */
+  main {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  /* ---- Left: viewer and playback bar ---- */
+  .viewer { display: flex; flex-direction: column; min-height: 0; background: var(--dark); }
+  #stage  { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+
+  .playbar {
+    flex: none;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 20px;
+    color: var(--dark-ink);
+    border-top: 1px solid var(--dark-line);
+  }
+  .transport { display: flex; align-items: center; gap: 10px; }
+  .transport button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--dark-line);
+    border-radius: 50%;
+    color: var(--dark-ink);
+    background: var(--dark-raised);
+    cursor: pointer;
+  }
+  .transport button:hover:enabled { background: var(--dark-line); }
+  .transport button:disabled { opacity: .4; cursor: default; }
+  .transport svg { width: 20px; height: 20px; fill: currentColor; }
+  #playButton .pause, #playButton.playing .play { display: none; }
+  #playButton.playing .pause { display: block; }
+  #frameCount { font-variant-numeric: tabular-nums; }
+  #frameName {
+    text-align: right;
+    color: var(--dark-soft);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ---- Right: controls and console ---- */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px;
+    border-left: 1px solid var(--line);
+  }
+  .panel > * { flex: none; }
+
+  .btn {
+    padding: 9px 14px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { width: 100%; font-weight: 600; color: #fff; background: var(--accent); border-color: var(--accent); }
+  .btn.primary:hover { background: var(--accent-dark); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .field label { display: block; margin-bottom: 5px; font-size: 15px; font-weight: 600; }
+  .field select {
+    width: 100%;
+    padding: 9px 10px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+
+  fieldset { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+  legend { padding: 0; margin-bottom: 7px; font-size: 15px; font-weight: 600; }
+  fieldset label { display: flex; align-items: baseline; gap: 8px; font-size: 15px; cursor: pointer; }
+  fieldset label.wide { grid-column: 1 / -1; }
+  fieldset input { accent-color: var(--accent); }
+
+  .panel > .console { flex: 1 0 220px; display: flex; flex-direction: column; min-height: 220px; }
+  .console-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+  .console-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  .link { padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--accent); cursor: pointer; }
+  .link:hover { text-decoration: underline; }
+  .console-box {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 6px;
+    font: 13px/1.5 var(--mono);
+    color: var(--dark-ink);
+    background: var(--dark);
+  }
+  #consoleOutput { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #consoleOutput .cmd { color: #7fd0db; }
+  #consoleOutput .err { color: #ffab9c; }
+  .console-box form { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-top: 1px solid var(--dark-line); }
+  .console-box form:focus-within { box-shadow: inset 0 0 0 2px #7fd0db; border-radius: 0 0 6px 6px; }
+  #consoleInput { flex: 1; min-width: 0; padding: 10px 0; font: inherit; color: inherit; background: none; border: 0; outline: 0; }
+  #consoleInput::placeholder { color: var(--dark-soft); opacity: 1; }
+
+  button:focus-visible, select:focus-visible, input[type=checkbox]:focus-visible { outline: 2px solid #2a9fb0; outline-offset: 2px; }
+
+  /* Narrow windows and phones: stack the panels */
+  @media (max-width: 760px) {
+    body { height: auto; }
+    main { display: block; }
+    #stage { flex: none; height: 60vh; }
+    .panel { border-left: 0; overflow: visible; }
+    .panel > .console { flex: none; height: 320px; }
+    .playbar { gap: 10px; padding: 10px 12px; }
+  }
+</style>
+
+<script src="../jmol/jsmol/JSmol.min.js"></script>
+
+<script>
+var jmolApplet0; // created in the viewer panel below
+
+var Info = {
+  width: "100%",
+  height: "100%",
+  debug: false,
+  color: "0xFFFFFF",
+  addSelectionOptions: false,
+  serverURL: "http://faculty.fairfield.edu/mkubasik/jmol148/jsmol/php/jsmol.php",
+  use: "HTML5",
+  j2sPath: "../jmol/jsmol/j2s",
+  readyFunction: viewerReady,
+  script: 'set loadStructCallback "structureLoaded";' +
+          'set animFrameCallback "frameChanged";' +
+          'set antialiasDisplay;set messageCallback "consoleMessage";' +
+          "load data/caffeine.mol;spin x;background black;",
+  disableJ2SLoadMonitor: true,
+  disableInitialConsole: true,
+  allowJavaScript: true
+};
+
+var ready = false;
+var modelNames = [];
+var playTimer = null;
+var PLAY_INTERVAL = 1000; // milliseconds per model during playback
+
+function el(id) { return document.getElementById(id); }
+
+function run(script) { if (ready) Jmol.script(jmolApplet0, script); }
+
+function viewerReady() {
+  ready = true;
+  refreshModels();
+}
+
+/* ---- Files and models ---- */
+
+function loadGaussianFile() {
+  stopPlaying();
+  run("load ? 0;script spt/allmodels.spt");
+}
+
+// Jmol calls this whenever a file is loaded. The short delay lets Jmol finish first.
+var loadTimer;
+function structureLoaded() {
+  clearTimeout(loadTimer);
+  loadTimer = setTimeout(function () {
+    if (!ready) return;
+    stopPlaying();
+    refreshModels();
+    applyDisplayOptions(); // loading a file resets spin, background, etc.
+  }, 200);
+}
+
+function refreshModels() {
+  var names = Jmol.getPropertyAsArray(jmolApplet0, "modelInfo.models.name");
+  modelNames = Array.isArray(names) ? names : names ? [names] : [];
+  var list = el("modelList");
+  list.innerHTML = "";
+  modelNames.forEach(function (name, i) {
+    list.add(new Option("Model " + (i + 1) + (name ? ": " + name : ""), i + 1));
+  });
+  if (!modelNames.length) list.add(new Option("No models loaded", ""));
+  list.disabled = modelNames.length < 2;
+  showPosition();
+}
+
+function showFrame(i) {
+  stopPlaying();
+  run("model " + i + ";set echo off;set echo top left;" +
+      "font echo 14 serif bold;color echo red;echo @_modelname");
+}
+
+/* ---- Playback bar ---- */
+
+function nextModel() { run("script spt/framenext.spt"); }
+function prevModel() { run("script spt/frameprev.spt"); }
+
+function togglePlay() {
+  if (playTimer) return stopPlaying();
+  if (el("nextButton").disabled) showFrame(1); // at the end: start over
+  else nextModel();
+  playTimer = setInterval(nextModel, PLAY_INTERVAL);
+  setPlayButton(true);
+}
+
+function stopPlaying() {
+  clearInterval(playTimer);
+  playTimer = null;
+  setPlayButton(false);
+}
+
+function setPlayButton(playing) {
+  var b = el("playButton");
+  b.classList.toggle("playing", playing);
+  b.title = playing ? "Pause" : "Play through all models";
+  b.setAttribute("aria-label", b.title);
+}
+
+// Jmol calls this whenever the displayed model changes.
+var frameTimer;
+function frameChanged() {
+  clearTimeout(frameTimer);
+  frameTimer = setTimeout(showPosition, 30);
+}
+
+function showPosition() {
+  if (!ready) return;
+  var total = modelNames.length;
+  // _modelNumber is "file.model" (for example 1.3)
+  var n = parseInt(String(Jmol.evaluateVar(jmolApplet0, "'' + _modelNumber")).split(".").pop(), 10);
+  var known = n >= 1 && n <= total;
+  el("frameCount").textContent = !total ? "" : known ? "Model " + n + " of " + total : total + " models";
+  el("frameName").textContent = known ? modelNames[n - 1] : "";
+  el("frameName").title = el("frameName").textContent;
+  if (known) el("modelList").value = n;
+  el("playButton").disabled = total < 2;
+  el("prevButton").disabled = total < 2 || n === 1;
+  el("nextButton").disabled = total < 2 || n === total;
+  if (playTimer && n === total) stopPlaying(); // reached the last model
+}
+
+/* ---- Display checkboxes ---- */
+
+function setOption(box) { run(box.checked ? box.dataset.on : box.dataset.off); }
+
+function applyDisplayOptions() {
+  var scripts = [];
+  document.querySelectorAll("#displayOptions input").forEach(function (box) {
+    if (box.checked) scripts.push(box.dataset.on);
+    else if (box.dataset.off === "background white") scripts.push(box.dataset.off);
+  });
+  run(scripts.join(";"));
+}
+
+/* ---- Console ---- */
+
+var commandHistory = [], historyPos = 0;
+
+function writeConsole(text, className) {
+  var out = el("consoleOutput");
+  var line = document.createElement("div");
+  if (className) line.className = className;
+  line.textContent = text;
+  out.appendChild(line);
+  while (out.childNodes.length > 500) out.removeChild(out.firstChild);
+  out.scrollTop = out.scrollHeight;
+}
+
+// Routine status messages that would only clutter the console
+var ROUTINE = /^(script \d+ started|script completed|jmol script terminated.*|messageCallback = .*)$/i;
+
+// Jmol calls this with every message it would print in its own console.
+function consoleMessage(applet, message) {
+  message = String(message == null ? "" : message).trim();
+  if (message && !ROUTINE.test(message)) writeConsole(message, /error/i.test(message) ? "err" : "");
+}
+
+function submitCommand(event) {
+  event.preventDefault();
+  var input = el("consoleInput"), command = input.value.trim();
+  if (!command || !ready) return;
+  writeConsole("$ " + command, "cmd");
+  commandHistory.push(command);
+  historyPos = commandHistory.length;
+  input.value = "";
+  run(command);
+}
+
+function browseHistory(event) {
+  var step = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
+  if (!step) return;
+  event.preventDefault();
+  historyPos = Math.max(0, Math.min(commandHistory.length, historyPos + step));
+  event.target.value = commandHistory[historyPos] || "";
+}
+</script>
+</head>
+
+<body>
+<header><h1>Visualization of Gaussian Output</h1></header>
+
+<main>
+  <section class="viewer" aria-label="Molecule viewer">
+    <div id="stage">
+      <script>
+        // the variable name MUST match the first parameter in quotes
+        jmolApplet0 = Jmol.getApplet("jmolApplet0", Info);
+      </script>
+    </div>
+    <div class="playbar">
+      <div id="frameCount"></div>
+      <div class="transport">
+        <button type="button" id="prevButton" onclick="stopPlaying();prevModel()" title="Previous model" aria-label="Previous model" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg>
+        </button>
+        <button type="button" id="playButton" onclick="togglePlay()" title="Play through all models" aria-label="Play through all models" disabled>
+          <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
+          <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        </button>
+        <button type="button" id="nextButton" onclick="stopPlaying();nextModel()" title="Next model" aria-label="Next model" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg>
+        </button>
+      </div>
+      <div id="frameName"></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Controls">
+    <button type="button" class="btn primary" onclick="loadGaussianFile()">Load New File (Gaussian Files)</button>
+
+    <div class="field">
+      <label for="modelList">Models</label>
+      <select id="modelList" onchange="showFrame(this.value)" disabled><option>Loading…</option></select>
+    </div>
+
+    <fieldset id="displayOptions">
+      <legend>Display</legend>
+      <label><input type="checkbox" autocomplete="off" onchange="setOption(this)" checked
+             data-on="spin x" data-off="spin off"> Spin</label>
+      <label><input type="checkbox" autocomplete="off" onchange="setOption(this)"
+             data-on="axes on" data-off="axes off"> Axes</label>
+      <label class="wide"><input type="checkbox" autocomplete="off" onchange="setOption(this)" checked
+             data-on="background black" data-off="background white"> Black background</label>
+      <label class="wide"><input type="checkbox" autocomplete="off" onchange="setOption(this)"
+             data-on="hide hydrogen and connected(carbon)" data-off="display all"> Hide non-polar hydrogen atoms</label>
+      <label class="wide"><input type="checkbox" autocomplete="off" onchange="setOption(this)"
+             data-on="vibration on" data-off="vibration off"> Vibration (if available)</label>
+    </fieldset>
+
+    <div class="row">
+      <button type="button" class="btn" onclick="run('measurements delete')">Clear Measurements</button>
+      <button type="button" class="btn" onclick="run('script ?')">Load a Script</button>
+    </div>
+
+    <div class="console">
+      <div class="console-head">
+        <h2>Console</h2>
+        <button type="button" class="link" onclick="el('consoleOutput').textContent=''">Clear</button>
+      </div>
+      <div class="console-box">
+        <div id="consoleOutput" role="log"></div>
+        <form onsubmit="submitCommand(event)">
+          <span aria-hidden="true">$</span>
+          <input id="consoleInput" type="text" aria-label="Jmol command" placeholder="Type a Jmol command, then Enter"
+                 autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="browseHistory(event)">
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

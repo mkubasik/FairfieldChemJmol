@@ -1,0 +1,80 @@
+#clear all measurements
+measurements delete
+
+#locate energy minimized structure
+#emin=100
+var nummodels=getproperty("modelinfo.modelcount”);
+var numatoms=getproperty("modelinfo.models[1].atomcount”);
+var nummodes=3*numatoms-6;
+var emin=nummodels-nummodes
+
+#define collections of atoms
+#
+#backbone atoms (and carbonyl O)
+#begin with alpha carbon, assuming ONLY Aib in molecule, making the ~alphacarbon definition unique 
+define ~Alphacarbon connected(3, carbon) and connected(1, nitrogen) and model=@emin
+define ~AmideCarbonylC carbon and connected(~AlphaCarbon) and connected(oxygen) 
+define ~AmideCarbonylO oxygen and connected(~AmideCarbonylC)
+define ~AmideNitrogen nitrogen and connected(~AlphaCarbon)
+
+#define Z-group atoms
+define ~quatC carbon and connected(3) and connected(3,carbon) and model=@emin
+define ~OrthoAromC carbon and connected(3) and connected(~quatC) 
+define ~BenzylC carbon and connected(4) and connected(~quatC) 
+define ~BenzylO oxygen and connected(~BenzylC)
+#Define N-terminal carbonyl (of Z-cap, for example
+define ~CarbamateCarbonylC carbon and connected(3) and connected(~BenzylO)
+
+
+# Define C-terminal O (ester or hydroxyl) and Define C-terminal atom
+lastCOindex={~AmideCarbonylO}.size
+lastNindex={~AmideNitrogen}.size
+define ~CtermO oxygen and connected(2) and connected({~AmidecarbonylC}[lastCOcarbindex])
+define ~Lastatom {*} and connected(~CtermO) and not {(~AmidecarbonylC)[lastCOcarbindex]}
+
+
+print {~AmideCarbonylC}.size
+print {~AmiceCarbonylO}.size
+print {~quatC}.size
+all1={~carbonylC}.size
+print all1
+
+print {~benzylO}.size
+print {~benzylC}.size
+print {~OrthoAromC}.size
+print {~quatC}.size
+
+measure ({{~OrthoAromC}[2]}) ({~quatC}) ({~benzylC}) ({~benzylO})
+measure ({{~OrthoAromC}[1]}) ({~quatC}) ({~benzylC}) ({~benzylO})
+measure ({~quatC}) ({~benzylC}) ({~benzylO}) ({{~CarbamateCarbonylC}})
+measure  ({~benzylC}) ({~benzylO}) ({{~CarbamateCarbonylC}})  ({{~AmideNitrogen}[1]})
+measure   ({~benzylO}) ({{~CarbamateCarbonylC}})  ({{~AmideNitrogen}[1]}) ({{~AlphaCarbon}[1]})
+measure   ({~CarbamateCarbonylC})  ({{~AmideNitrogen}[1]}) ({{~AlphaCarbon}[1]}) ({{~AmideCarbonylC}[1]})
+
+for(i=1; i<({~AmideNitrogen}.size);i+=1){
+measure   ({{~AmideNitrogen}[i]}) ({{~AlphaCarbon}[i]}) ({{~AmideCarbonylC}[i]})  ({{~AmideNitrogen}[i+1]});
+measure   ({{~AlphaCarbon}[i]}) ({{~AmideCarbonylC}[i]})  ({{~AmideNitrogen}[i+1]})   ({{~AlphaCarbon}[i+1]});
+measure   ({{~AmideCarbonylC}[i]})  ({{~AmideNitrogen}[i+1]}) ({{~AlphaCarbon}[i+1]}) ({{~AmideCarbonylC}[(i+1)]});
+
+//select   ({{~AmideCarbonylC}[i]}) or  ({{~AmideNitrogen}[i+1]}) or ({{~AlphaCarbon}[i+1]}) or ({{~AmideCarbonylC}[i+1]})
+print ""
+print i
+print ""
+}
+
+measure ({{~AmideNitrogen}[lastNindex]})  ({{~AlphaCarbon}[lastNindex]}) ({{~AmideCarbonylC}[lastNindex]}) ({{~CtermO}[1]})
+measure ({{~AlphaCarbon}[lastNindex]}) ({{~AmideCarbonylC}[lastNindex]}) ({{~CtermO}[1]})  ({{~Lastatom}[1]})    
+
+dihednumbers=getproperty("measurementinfo.atoms.atomno")
+delements=" "
+for(i=1; i<=dihednumbers.length;i+=1){
+allfournumbers=dihednumbers[i]
+for(j=1;j<=4;j+=1){
+atomnumber=allfournumbers[j]
+delements=delements+{model=@emin and atomno=@atomnumber}.element
+delements=delements+"-"
+}
+delements=delements+"<br>"
+}
+
+

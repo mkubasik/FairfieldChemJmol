@@ -1,0 +1,7 @@
+set echo OFF
+frame last
+set echo bottom left;font echo 14 serif bold;color echo white
+modelname=_modelname
+filename=getproperty(“filename”)
+echoscript=filename+”     “+modelname
+echo @echoscript

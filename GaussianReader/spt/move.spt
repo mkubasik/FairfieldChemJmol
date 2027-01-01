@@ -1,0 +1,56 @@
+load gold.cif {3 3 3}
+load "" {3 3 3}
+load append "" {3 3 3}
+hide model=2.1
+x1= script("show moveto")
+
+spin
+delay 3
+script inline @x1
+
+print x1
+center {atomno<12}
+//hide atomno>11
+
+moveto 1  { 1 0 0 } 45
+moveto 1  { 1 0 0 } 60
+moveto 1  { 1 0 0 } 45
+moveto 1  { 1 0 0 } 45
+
+moveto 1  { 0 1 1 } 45
+moveto 2  { 0 0 1 } -160
+moveto 2  { 0 0 1 } 160
+moveto 1.0 {0 0 1 0} 100.0
+
+moveto 1  { 0 1 1 } 45
+delay 0.5
+moveto 2  { 0 1 1 } -160
+delay 0.5
+moveto 2  { 0 1 1 } 160
+
+
+ script inline @x1
+
+display all
+
+
+center {*}
+
+
+
+moveto 1  { 0 1 1 } 45
+delay 0.5
+moveto 2  { 0 1 1 } -160
+delay 0.5
+moveto 2  { 0 1 1 } 160
+
+
+
+ script inline @x1
+delay 1
+spin
+delay 3
+
+load nacl.cif
+
+load gold.cif

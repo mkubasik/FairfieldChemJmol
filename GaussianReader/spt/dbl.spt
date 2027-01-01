@@ -1,0 +1,24 @@
+nummodels=getproperty("modelinfo.modelcount")
+define ~sp2carbon carbon and connected(3) and (connected(hydrogen) or connected(carbon) or connected(oxygen)) and model=nummodels
+define ~benzeneC ~sp2carbon and not connected(oxygen) and model=nummodels
+define ~carbonylC ~sp2carbon and connected(oxygen) and model=nummodels
+define ~carbonylO oxygen and connected(1) and connected(carbon) and model=nummodels
+
+print {~carbonylC}.size
+print {~carbonylO}.size
+print nummodels
+
+// j is loop over all models
+//  i is loop through carbonyl index
+for (var j=1;j<=(nummodels);j+=1) {
+	for (var i=1;i<=({~carbonylC}.size); i+=1){
+		Catomno={(~carbonylC)[i]}.atomno
+		Oatomno={(~carbonylO)[i]}.atomno
+		connect {(atomno=Catomno and model=j)} {(atomno=Oatomno and model=j)} double;
+	}
+	for (var i=1;i<({~benzeneC}.size); i+=2){
+		C1atomno={(~benzeneC)[i]}.atomno
+		C2atomno={(~benzeneC)[(i+1)]}.atomno
+		connect {(atomno=C1atomno and model=j)} {(atomno=C2atomno and model=j)} double;
+	};
+}

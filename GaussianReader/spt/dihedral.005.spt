@@ -1,0 +1,78 @@
+#clear all measurements
+measurements delete
+
+#locate energy minimized structure
+#emin=100
+var nummodels=getproperty("modelinfo.modelcount”);
+var numatoms=getproperty("modelinfo.models[1].atomcount”);
+var nummodes=3*numatoms-6;
+var emin=nummodels-nummodes
+
+define ~carbonylC carbon and connected(3) and connected(oxygen) and model=@emin
+define ~carbonylO oxygen and connected(1) and connected(carbon) and model=@emin
+define ~alphacarbon carbon and connected(4) and connected(~carbonylC)
+define ~AmideN nitrogen and connected(3) and connected(~carbonylC)
+define ~quatC carbon and connected(3) and connected(3,carbon) and model=@emin
+define ~OrthoAromC carbon and connected(3) and connected(~quatC) 
+define ~BenzylC carbon and connected(4) and connected(~quatC) 
+define ~BenzylO oxygen and connected(~BenzylC)
+
+lastCOindex={~carbonylO}.size
+lastNindex={~AmideN}.size
+define ~CtermO oxygen and connected(2) and connected({~carbonylC}[lastCOcarbindex])
+
+define ~Lastatom {*} and connected(~CtermO) and not {(~carbonylC)[lastCOcarbindex]}
+
+
+print {~carbonylC}.size
+print {~carbonylO}.size
+print {~quatC}.size
+all1={~carbonylC}.size
+print all1
+
+print {~benzylO}.size
+print {~benzylC}.size
+print {~OrthoAromC}.size
+print {~quatC}.size
+
+
+measure ({{~OrthoAromC}[2]}) ({~quatC}) ({~benzylC}) ({~benzylO})
+measure ({{~OrthoAromC}[1]}) ({~quatC}) ({~benzylC}) ({~benzylO})
+measure ({~quatC}) ({~benzylC}) ({~benzylO}) ({{~CarbonylC}[1]})
+measure  ({~benzylC}) ({~benzylO}) ({{~CarbonylC}[1]})  ({{~AmideN}[1]})
+measure   ({~benzylO}) ({{~CarbonylC}[1]})  ({{~AmideN}[1]}) ({{~AlphaCarbon}[1]})
+measure   ({{~CarbonylC}[1]})  ({{~AmideN}[1]}) ({{~AlphaCarbon}[1]}) ({{~CarbonylC}[2]})
+
+for(i=2; i<({~AmideN}.size);i+=1){
+measure   ({{~AmideN}[i]}) ({{~AlphaCarbon}[i]}) ({{~CarbonylC}[i+1]})  ({{~AmideN}[i+1]})
+measure   ({{~AlphaCarbon}[i]}) ({{~CarbonylC}[i+1]})  ({{~AmideN}[i+1]})   ({{~AlphaCarbon}[i+1]})
+measure   ({{~CarbonylC}[i+1]})  ({{~AmideN}[i+1]}) ({{~AlphaCarbon}[i+1]}) ({{~CarbonylC}[i+2]})
+}
+
+measure ({{~AmideN}[lastNindex]})  ({{~AlphaCarbon}[lastNindex]}) ({{~CarbonylC}[lastNindex+1]}) ({{~CtermO}[1]})
+measure ({{~AlphaCarbon}[lastNindex]}) ({{~CarbonylC}[lastNindex+1]}) ({{~CtermO}[1]})    ({{ ~Lastatom}[1]})    
+
+var dihed="  <br>"
+
+dihed=({{~OrthoAromC}[2]}).element +"-"+ ({~quatC}).element+"-"+ ({~benzylC}).element +"-"+ ({~benzylO}).element
+dihed=dihed+ "<br>"
+dihed=dihed+({{~OrthoAromC}[1]}).element +"-"+ ({~quatC}).element +"-"+({~benzylC}).element +"-"+({~benzylO}).element
+dihed=dihed+ "<br>"
+dihed=dihed + ({~quatC}).element +"-"+({~benzylC}).element +"-"+({~benzylO}).element +"-"+({{~CarbonylC}[1]}).element
+dihed=dihed+ "<br>"
+dihed=dihed+ ({~benzylC}).element+"-"+ ({~benzylO}).element +"-"+({{~CarbonylC}[1]}).element +"-"+ ({{~AmideN}[1]}).element
+dihed=dihed+ "<br>"
+dihed=dihed+({~benzylO}).element+"-"+ ({{~CarbonylC}[1]}).element +"-"+({{~AmideN}[1]}).element +"-"+({{~AlphaCarbon}[1]}).element
+dihed=dihed+ "<br>"
+dihed=dihed+({{~CarbonylC}[1]}).element+"-"+  ({{~AmideN}[1]}).element +"-"+({{~AlphaCarbon}[1]}).element+"-"+ ({{~CarbonylC}[2]}).element
+dihed=dihed+ "<br>"
+
+for(i=2; i<({~AmideN}.size);i+=1){
+dihed=dihed+  ({{~AmideN}[i]}).element +"-"+ ({{~AlphaCarbon}[i]}).element +"-"+ ({{~CarbonylC}[i+1]}).element  +"-"+ ({{~AmideN}[i+1]}).element
+dihed=dihed+ "<br>"
+dihed=dihed+ ({{~AlphaCarbon}[i]}).element  +"-"+({{~CarbonylC}[i+1]}).element  +"-"+ ({{~AmideN}[i+1]}).element   +"-"+ ({{~AlphaCarbon}[i+1]}).element
+dihed=dihed+ "<br>"
+dihed=dihed+   ({{~CarbonylC}[i+1]}).element  +"-"+ ({{~AmideN}[i+1]}).element +"-"+ ({{~AlphaCarbon}[i+1]}).element +"-"+ ({{~CarbonylC}[i+2]}).element
+dihed=dihed+ "<br>"
+}
+

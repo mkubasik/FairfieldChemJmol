@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Dr. Vivian J. Mozol, Dr. Ian R. Hunt">
+<title>VSEPR</title>
+<link rel="icon" type="image/png" href="../images/favicon.png">
+
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.5;
+    color: #1b2430;
+    background: #fff;
+  }
+
+  .intro { padding: 20px 24px 12px; }
+  .intro h1 { margin: 0 0 12px; font-size: 1.75rem; line-height: 1.25; }
+  .intro p  { margin: 0 0 10px; max-width: 80ch; }
+
+  /* Do not put "overflow" on the table or its parents: it would stop the
+     headings from sticking. Same for border-collapse: collapse. */
+  table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 100000;            /* stay above the JSmol canvases */
+    padding: 10px 12px;
+    font-size: 1.125rem;
+    text-align: center;
+    color: #fff;
+    background: #23415f;
+  }
+
+  .col-electronic { width: 20%; }
+
+  tbody th, tbody td {
+    padding: 14px 12px;
+    vertical-align: top;
+    font-weight: normal;
+    border-bottom: 1px solid #b9c4d0;
+  }
+  tbody th { background: #edf2f7; }
+
+  .molecules {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px 24px;
+  }
+
+  figure { margin: 0; }
+  .viewer { position: relative; aspect-ratio: 1; background: #000; }
+  .viewer > div { position: absolute; inset: 0; }
+  .viewer .error { padding: 12px; color: #fff; font-size: .875rem; }
+
+  figcaption { padding-top: 8px; text-align: center; }
+  .shape { display: block; font-weight: bold; }
+  .spin  { margin-left: 10px; white-space: nowrap; cursor: pointer; }
+
+  @media (max-width: 900px) {
+    .col-electronic { width: 34%; }
+    .molecules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    tbody th, tbody td { padding: 10px 8px; }
+    thead th { font-size: 1rem; padding: 8px; }
+  }
+  @media (max-width: 560px) {
+    .col-electronic { width: 42%; }
+    .molecules { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+<link rel="icon" type="image/png" href="../images/favicon.png">
+</head>
+
+<body>
+
+<header class="intro">
+  <h1>VSEPR: Predicting the Shapes of Molecules</h1>
+  <p>VSEPR = <strong>V</strong>alence <strong>S</strong>hell <strong>E</strong>lectron
+     <strong>P</strong>air <strong>R</strong>epulsion</p>
+  <p>Looking first at simple molecules, where a central atom is surrounded by two or more
+     other atoms, there are only five unique <strong>electronic geometries</strong> that
+     chemists need to be readily familiar with. The electronic geometry is determined by how
+     many bonding and non-bonding electron groups surround a central atom.</p>
+  <p>For each electronic geometry, there may be a number of different <strong>molecular
+     geometries</strong> (the shape of a molecule when only bonded atoms are considered).
+     Representations are given below. Manipulate the molecular geometries and see how they
+     relate to the parent electronic geometry.</p>
+</header>
+
+<table>
+  <thead>
+    <tr>
+      <th scope="col" class="col-electronic">Electronic Geometry</th>
+      <th scope="col">Molecular Geometries</th>
+    </tr>
+  </thead>
+  <tbody id="geometries"></tbody>
+</table>
+
+<noscript><p class="intro">This page needs JavaScript to show the molecules.</p></noscript>
+
+<script src="../jmol/jsmol/JSmol.min.js"></script>
+<script>
+"use strict";
+
+/* ---------- Settings ---------- */
+
+const JSMOL_PATH = "../jmol/jsmol/";      // also update the <script src> above
+const SPIN = "zoom 125; spin on; set spin x;";
+
+/* ---------- Content: one entry per table row ----------
+   "script" is the Jmol script that loads and displays the model. */
+
+const GEOMETRIES = [
+  { shape: "Linear", script: "load data/beh2.mol;" + SPIN,
+    molecules: [
+      { formula: "BeH2",  shape: "Linear",               script: "load data/beh2.mol;" + SPIN }
+    ] },
+  { shape: "Trigonal planar", script: "load data/bf3.mol;" + SPIN,
+    molecules: [
+      { formula: "BF3",   shape: "Trigonal planar",      script: "load data/bf3.mol;" + SPIN },
+      { formula: "SO2",   shape: "Bent",                 script: "load data/so2.mol; script spt/so2.spt;" }
+    ] },
+  { shape: "Tetrahedral", script: "load data/ch4.mol;" + SPIN,
+    molecules: [
+      { formula: "CH4",   shape: "Tetrahedral",          script: "load data/ch4.mol;" + SPIN },
+      { formula: "NH3",   shape: "Trigonal pyramidal",   script: "load data/nh3.mol; script spt/nh3.spt;" },
+      { formula: "H2S",   shape: "Bent",                 script: "load data/h2s.mol; script spt/sh2.spt;" }
+    ] },
+  { shape: "Trigonal bipyramidal", script: "load data/pf5.mol;" + SPIN,
+    molecules: [
+      { formula: "PF5",   shape: "Trigonal bipyramidal", script: "load data/pf5.mol;" + SPIN },
+      { formula: "TeCl4", shape: "See-saw",              script: "load data/sf4.xyz; script spt/TeCl4.spt;" },
+      { formula: "BrF3",  shape: "T-shaped",             script: "load data/brf3.mol; script spt/BrF3.spt;" },
+      { formula: "XeF2",  shape: "Linear",               script: "load data/pf5.mol; script spt/AX2E3.spt;" }
+    ] },
+  { shape: "Octahedral", script: "load data/sf6.mol;" + SPIN,
+    molecules: [
+      { formula: "SF6",   shape: "Octahedral",           script: "load data/sf6.mol;" + SPIN },
+      { formula: "IF5",   shape: "Square pyramidal",     script: "load data/if5.mol; script spt/if5.spt;" },
+      { formula: "XeF4",  shape: "Square planar",        script: "load data/xef4.mol; script spt/AX4E2.spt;" }
+    ] }
+];
+
+/* ---------- Viewers ---------- */
+
+const viewers = new Map();                // viewer box -> its state
+
+function jsmolInfo(script, onReady) {
+  return {
+    width: "100%",
+    height: "100%",
+    color: "black",
+    use: "HTML5",
+    script: script,
+    j2sPath: JSMOL_PATH + "j2s",
+    serverURL: JSMOL_PATH + "php/jsmol.php",
+    readyFunction: onReady,
+    addSelectionOptions: false,
+    disableJ2SLoadMonitor: true,
+    disableInitialConsole: true,
+    allowJavaScript: true,
+    debug: false
+  };
+}
+
+function startViewer(viewer) {
+  viewer.started = true;
+  if (typeof Jmol === "undefined") {
+    viewer.mount.className = "error";
+    viewer.mount.textContent = "JSmol could not be loaded. Check the path in this page's settings.";
+    return;
+  }
+  const info = jsmolInfo(viewer.script, applet => {
+    viewer.applet = applet;
+    if (!shouldSpin(viewer)) updateSpin(viewer);
+  });
+  // jQuery's .html() is needed here because it runs the script JSmol returns.
+  $(viewer.mount).html(Jmol.getAppletHtml(viewer.id, info));
+}
+
+const shouldSpin = viewer => viewer.visible && (!viewer.checkbox || viewer.checkbox.checked);
+
+function updateSpin(viewer) {
+  if (viewer.applet) Jmol.script(viewer.applet, shouldSpin(viewer) ? "spin on" : "spin off");
+}
+
+// Start each viewer as it nears the screen, and pause it when it is scrolled away.
+const observer = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    const viewer = viewers.get(entry.target);
+    viewer.visible = entry.isIntersecting;
+    if (viewer.visible && !viewer.started) startViewer(viewer);
+    else updateSpin(viewer);
+  }
+}, { rootMargin: "200px 0px" });
+
+/* ---------- Build the table ---------- */
+
+function element(tag, className, parent) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (parent) parent.append(el);
+  return el;
+}
+
+function addViewer(parent, { formula, shape, script }) {
+  const figure = element("figure", "", parent);
+  const box = element("div", "viewer", figure);
+  const viewer = { id: "jsmol" + viewers.size, mount: element("div", "", box), script, visible: false };
+  const caption = element("figcaption", "", figure);
+
+  if (formula) {
+    element("span", "", caption).innerHTML = formula.replace(/\d+/g, "<sub>$&</sub>");
+    const label = element("label", "spin", caption);
+    viewer.checkbox = element("input", "", label);
+    viewer.checkbox.type = "checkbox";
+    viewer.checkbox.checked = true;
+    viewer.checkbox.setAttribute("aria-label", "Spin " + formula);
+    viewer.checkbox.addEventListener("change", () => updateSpin(viewer));
+    label.append(" spin");
+  }
+  element("span", "shape", caption).textContent = shape;
+
+  // JSmol normally captures the mouse wheel to zoom, which would block page
+  // scrolling. Let the wheel scroll the page; Shift + drag still zooms.
+  for (const type of ["wheel", "mousewheel", "DOMMouseScroll"]) {
+    box.addEventListener(type, event => event.stopPropagation(), { capture: true, passive: true });
+  }
+
+  viewers.set(box, viewer);
+  observer.observe(box);
+}
+
+for (const geometry of GEOMETRIES) {
+  const row = element("tr", "", document.getElementById("geometries"));
+  const parentCell = element("th", "", row);
+  parentCell.scope = "row";
+  addViewer(parentCell, { shape: geometry.shape, script: geometry.script });
+  const grid = element("div", "molecules", element("td", "", row));
+  geometry.molecules.forEach(molecule => addViewer(grid, molecule));
+}
+</script>
+
+</body>
+</html>
